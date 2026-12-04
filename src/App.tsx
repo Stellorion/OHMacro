@@ -1,49 +1,42 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
 import "./App.css";
+import { useMacro } from "./hooks/useMacro";
+import { Play, Square, Circle } from "lucide-react";
+import { Button } from "./components/common/Button";
 
 function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
-
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
-  }
+  const { isRunning, isRecording, toggleMacro, toggleRecord } = useMacro();
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
+    <main>
+      <h1 className="">OHMacro</h1>
+      <Button
+        onClick={toggleMacro}
+        className={"bg-app-surface text-app-text-primary"}
       >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
+        {isRunning ? (
+          <>
+            <Square data-icon="inline-start" className="fill-current" /> Stop
+          </>
+        ) : (
+          <>
+            <Play data-icon="inline-start" className="fill-current" /> Play
+          </>
+        )}
+      </Button>
+      <Button
+        onClick={toggleRecord}
+        className={"bg-app-surface text-app-text-primary"}
+      >
+        {isRecording ? (
+          <>
+            <Square data-icon="inline-start" className="fill-current" /> Stop
+          </>
+        ) : (
+          <>
+            <Circle data-icon="inline-start" className="fill-current" /> Record
+          </>
+        )}
+      </Button>
     </main>
   );
 }
