@@ -1,8 +1,8 @@
+use rdev::Key;
 use serde::{Deserialize, Serialize};
 
 /// Which mouse button is clicked.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
-#[serde(rename_all = "lowercase")]
 pub enum MouseButton {
     Left,
     Middle,
@@ -11,7 +11,6 @@ pub enum MouseButton {
 
 /// Kinds of actions that can be captured.
 #[derive(Clone, Debug, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
 #[serde(tag = "type")]
 pub enum EventKind {
     MouseMove { x: i32, y: i32 },
@@ -19,7 +18,8 @@ pub enum EventKind {
     ButtonDown { button: MouseButton, x: i32, y: i32 },
     ButtonUp { button: MouseButton, x: i32, y: i32 },
     Scroll { delta: i32 },       // negative = down, positive = up
-    KeyPress { keys: String },   // e.g. "Ctrl+C"
+    KeyDown { key: Key },
+    KeyUp { key: Key },
     Wait { ms: u64 },
 }
 

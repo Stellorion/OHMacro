@@ -2,9 +2,14 @@ import "./App.css";
 import { useMacro } from "./hooks/useMacro";
 import { Play, Square, Circle } from "lucide-react";
 import { Button } from "./components/common/Button";
+import { useEffect } from "react";
 
 function App() {
-  const { isRunning, isRecording, toggleMacro, toggleRecord } = useMacro();
+  const { isRunning, isRecording, macroEvents, toggleMacro, toggleRecord, loadMacroEvents } = useMacro();
+
+  useEffect(() => {
+  loadMacroEvents();
+}, []);
 
   return (
     <main>
@@ -37,6 +42,7 @@ function App() {
           </>
         )}
       </Button>
+      <pre>{JSON.stringify(macroEvents, null, 2)}</pre>
     </main>
   );
 }
