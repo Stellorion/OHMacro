@@ -1,12 +1,13 @@
-use crate::{app_state::AppState, macros::{event::MacroEvent}};
+use tauri::AppHandle;
 use std::sync::atomic::Ordering;
+use crate::{app_state::AppState, macros::{event::MacroEvent}};
 use crate::macros::player;
 
 /// Start/stop Macro. Returns the NEW running state.
-pub fn toggle_macro(state: &AppState) -> bool {
+pub fn toggle_macro(app: &AppHandle, state: &AppState) -> bool {
     let now_running = !state.macro_cmd.is_running.fetch_xor(true, Ordering::SeqCst);
     if now_running {
-        player::play(state.macro_cmd.clone());
+        player::play(state.macro_cmd.clone(), app.clone());
     }
     now_running
 }

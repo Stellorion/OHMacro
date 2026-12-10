@@ -2,7 +2,7 @@ use crate::macros::event::{EventKind, MacroEvent, MouseButton};
 use crate::macros::state::MacroState;
 use rdev::{Event, EventType, listen};
 use std::sync::atomic::Ordering;
-use std::time::Instant;
+use std::time::{Instant, Duration};
 
 fn convert_button(button: rdev::Button) -> Option<MouseButton> {
     match button {
@@ -24,7 +24,6 @@ pub fn start(state: MacroState) {
                 last_pos = (x as i32, y as i32);
             }
 
-            println!("RAW: {:?} | NAME: {:?}", event.event_type, event.name);
             // 2. the gate
             if !state.is_recording.load(Ordering::SeqCst) {
                 last_time = None;
@@ -59,14 +58,14 @@ pub fn start(state: MacroState) {
             };
             let Some(kind) = kind else { return };
 
-            // 4. TODO: compute delay_ms from last_time (after the line above)
+            // 4. compute delay_ms from last_time (after the line above)
             let now = Instant::now();
             let delay_ms = last_time
                 .map(|t| now.duration_since(t).as_millis() as u64)
                 .unwrap_or(0);
             last_time = Some(now);
 
-            // 5. TODO: push a MacroEvent into state.macro_events
+            // 5. push a MacroEvent into state.macro_events
             state.macro_events.lock().unwrap().push(MacroEvent {
                 enabled: true,
                 delay_ms,

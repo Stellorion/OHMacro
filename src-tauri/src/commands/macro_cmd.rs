@@ -4,8 +4,8 @@ use crate::macros::service;
 
 /// Start/stop Macro. Returns the new running state.
 #[tauri::command]
-pub fn toggle_macro(state: tauri::State<'_, AppState>) -> bool {
-    service::toggle_macro(&state)
+pub fn toggle_macro(app: tauri::AppHandle, state: tauri::State<'_, AppState>) -> bool {
+    service::toggle_macro(&app, &state)
 }
 
 /// Start/stop Record. Returns the new running state.
