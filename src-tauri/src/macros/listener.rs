@@ -2,7 +2,9 @@ use crate::macros::event::{EventKind, MacroEvent, MouseButton};
 use crate::macros::state::MacroState;
 use rdev::{Event, EventType, listen};
 use std::sync::atomic::Ordering;
-use std::time::{Instant, Duration};
+use std::time::{Duration, Instant};
+
+const MOVE_INTERVAL: Duration = Duration::from_millis(30);
 
 fn convert_button(button: rdev::Button) -> Option<MouseButton> {
     match button {
@@ -17,6 +19,7 @@ pub fn start(state: MacroState) {
     std::thread::spawn(move || {
         let mut last_pos = (0, 0);
         let mut last_time: Option<Instant> = None;
+        let mut last_move: Option<Instant> = None;
 
         let result = listen(move |event: Event| {
             // 1. always track the mouse position, even when not recording
@@ -27,15 +30,26 @@ pub fn start(state: MacroState) {
             // 2. the gate
             if !state.is_recording.load(Ordering::SeqCst) {
                 last_time = None;
+                // TODO: reset last_move too
+                last_move = None;
                 return;
             }
 
             // 3. convert the rdev event into your EventKind
             let kind = match event.event_type {
-                EventType::MouseMove { x, y } => Some(EventKind::MouseMove {
-                    x: x as i32,
-                    y: y as i32,
-                }),
+                EventType::MouseMove { x, y } => {
+                    let due = last_move.map_or(true, |t| t.elapsed() >= MOVE_INTERVAL);
+                    if due {
+                        // TODO: remember that a move was recorded just now
+                        last_move = Some(Instant::now());
+                        Some(EventKind::MouseMove {
+                            x: x as i32,
+                            y: y as i32,
+                        })
+                    } else {
+                        None
+                    }
+                }
                 EventType::KeyPress(key) => Some(EventKind::KeyDown { key }),
                 EventType::KeyRelease(key) => Some(EventKind::KeyUp { key }),
                 EventType::ButtonPress(b) => {

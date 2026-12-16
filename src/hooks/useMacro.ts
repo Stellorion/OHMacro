@@ -1,5 +1,7 @@
-import { MacroService } from "../services/MarcoService";
+import { useEffect } from "react";
+import { MacroService } from "../services/MacroService";
 import { useMacroStore } from "../store/useMacroStore";
+import { listen } from "@tauri-apps/api/event";
 
 export const useMacro = () => {
   const isRunning = useMacroStore((state) => state.isRunning);
@@ -8,6 +10,15 @@ export const useMacro = () => {
   const setRecordingState = useMacroStore((state) => state.setRecordingState);
   const macroEvents = useMacroStore((state) => state.macroEvents);
   const setMacroEvents = useMacroStore((state) => state.setMacroEvents);
+
+  useEffect(() => {
+    const unlisten = listen("macro-finished", () => {
+      setRunningState(false)
+    });
+    return () => {
+      unlisten.then((f) => f());
+    };
+  }, []);
 
   const toggleMacro = async () => {
     try {

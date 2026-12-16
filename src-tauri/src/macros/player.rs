@@ -4,6 +4,10 @@ use rdev::{Button, EventType, Key, simulate};
 use std::collections::HashSet;
 use std::{sync::atomic::Ordering, thread, time::Duration};
 use tauri::{AppHandle, Emitter};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+    INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, SendInput,
+    VK_DELETE, VK_DOWN, VK_END, VK_HOME, VK_INSERT, VK_LEFT, VK_NEXT, VK_PRIOR, VK_RIGHT, VK_UP,
+};
 use windows_sys::Win32::UI::WindowsAndMessaging::SetCursorPos;
 
 fn to_rdev_button(button: MouseButton) -> Button {
@@ -35,6 +39,45 @@ fn to_rdev_events(kind: &EventKind) -> Vec<EventType> {
             delta_y: (*delta as i64),
         }],
         EventKind::Wait { .. } => vec![], // the sleep happens in play()
+    }
+}
+
+/// The Windows virtual-key code for keys that must be sent as "extended".
+fn extended_vk(key: Key) -> Option<u16> {
+    match key {
+        Key::LeftArrow => Some(VK_LEFT),
+        Key::RightArrow => Some(VK_RIGHT),
+        Key::UpArrow => Some(VK_UP),
+        Key::DownArrow => Some(VK_DOWN),
+        Key::Home => Some(VK_HOME),
+        Key::End => Some(VK_END),
+        Key::PageUp => Some(VK_PRIOR),
+        Key::PageDown => Some(VK_NEXT),
+        Key::Insert => Some(VK_INSERT),
+        Key::Delete => Some(VK_DELETE),
+        _ => None,
+    }
+}
+
+fn send_extended(vk: u16, key_up: bool) {
+    let mut flags = KEYEVENTF_EXTENDEDKEY;
+    if key_up {
+        flags |= KEYEVENTF_KEYUP;
+    }
+    let input = INPUT {
+        r#type: INPUT_KEYBOARD,
+        Anonymous: INPUT_0 {
+            ki: KEYBDINPUT {
+                wVk: vk,
+                wScan: 0,
+                dwFlags: flags,
+                time: 0,
+                dwExtraInfo: 0,
+            },
+        },
+    };
+    unsafe {
+        SendInput(1, &input, std::mem::size_of::<INPUT>() as i32);
     }
 }
 
@@ -79,7 +122,7 @@ pub fn play(state: MacroState, app: AppHandle) {
                 EventKind::KeyDown { key } => {
                     held.insert(*key);
                 }
-                EventKind::KeyUp { key } => { 
+                EventKind::KeyUp { key } => {
                     held.remove(key);
                 }
                 _ => {}
@@ -89,16 +132,26 @@ pub fn play(state: MacroState, app: AppHandle) {
                 move_cursor(x, y)
             }
 
+            let extended = match &event.kind {
+                EventKind::KeyDown { key } => extended_vk(*key).map(|vk| (vk, false)),
+                EventKind::KeyUp { key } => extended_vk(*key).map(|vk| (vk, true)),
+                _ => None,
+            };
+
+            if let Some((vk, key_up)) = extended {
+                send_extended(vk, key_up);
+                continue; // skip the rdev path for this event
+            }
+
             for e in to_rdev_events(&event.kind) {
                 if let Err(error) = simulate(&e) {
                     eprintln!("Could not simulate {:?}: {:?}", e, error);
                 }
-                println!("PLAY {:?}", e);
             }
         }
 
         // safety net: runs after a normal finish AND after Stop
-        for key in held { 
+        for key in held {
             let release = EventType::KeyRelease(key);
 
             if let Err(error) = simulate(&release) {
