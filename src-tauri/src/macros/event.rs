@@ -17,7 +17,7 @@ pub enum EventKind {
     MouseClick { button: MouseButton, x: i32, y: i32 },
     ButtonDown { button: MouseButton, x: i32, y: i32 },
     ButtonUp { button: MouseButton, x: i32, y: i32 },
-    Scroll { delta: i32 },       // negative = down, positive = up
+    Scroll { delta: i32 }, // negative = down, positive = up
     KeyDown { key: Key },
     KeyUp { key: Key },
     Wait { ms: u64 },
@@ -26,6 +26,6 @@ pub enum EventKind {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct MacroEvent {
     pub enabled: bool,
-    pub delay_ms: u64,   // time since the previous event
+    pub delay_ms: u64, // time since the previous event
     pub kind: EventKind,
 }

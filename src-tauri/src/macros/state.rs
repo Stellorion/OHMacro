@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicBool};
+use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
 
 use crate::macros::event::MacroEvent;

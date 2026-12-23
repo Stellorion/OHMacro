@@ -1,7 +1,7 @@
-use tauri::AppHandle;
-use std::sync::atomic::Ordering;
-use crate::{app_state::AppState, macros::{event::MacroEvent}};
 use crate::macros::player;
+use crate::{app_state::AppState, macros::event::MacroEvent};
+use std::sync::atomic::Ordering;
+use tauri::AppHandle;
 
 /// Start/stop Macro. Returns the NEW running state.
 pub fn toggle_macro(app: &AppHandle, state: &AppState) -> bool {
@@ -19,7 +19,10 @@ pub fn clear_macro_events(state: &AppState) {
 
 /// Start/stop Record. Returns the running state.
 pub fn toggle_record(state: &AppState) -> bool {
-    let now_recording = !state.macro_cmd.is_recording.fetch_xor(true, Ordering::SeqCst);
+    let now_recording = !state
+        .macro_cmd
+        .is_recording
+        .fetch_xor(true, Ordering::SeqCst);
     if now_recording {
         clear_macro_events(state);
     }

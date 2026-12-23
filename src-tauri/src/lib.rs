@@ -4,6 +4,10 @@ mod commands;
 mod macros;
 
 use commands::registry::all_commands;
+use tauri::{AppHandle, Manager};
+use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+
+use crate::{app_state::AppState, macros::service};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -11,6 +15,27 @@ pub fn run() {
     macros::listener::start(state.macro_cmd.clone());
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .setup(|app| {
+            app.global_shortcut()
+                .on_shortcut("ctrl+F9", |app, _shortcut, event| {
+                    if event.state == ShortcutState::Pressed {
+                        let state = app.state::<AppState>();
+                        let recording = service::toggle_record(&state);
+                        println!("recording={}", recording);
+                    }
+                })?;
+            app.global_shortcut()
+                .on_shortcut("ctrl+F10", |app, _shortcut, event| {
+                    if event.state == ShortcutState::Pressed {
+                        let state = app.state::<AppState>();
+                        let handle = app.app_handle();
+                        let playing = service::toggle_macro( handle, &state);
+                        println!("playing={}", playing)
+                    }
+                })?;
+            Ok(())
+        })
         .manage(state)
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(all_commands!())

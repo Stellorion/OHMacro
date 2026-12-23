@@ -6,6 +6,7 @@ use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
 const MOVE_INTERVAL: Duration = Duration::from_millis(30);
+const HOTKEY_KEYS: [rdev::Key; 2] = [rdev::Key::F9, rdev::Key::F10];
 
 fn convert_button(button: rdev::Button) -> Option<MouseButton> {
     match button {
@@ -52,6 +53,10 @@ pub fn start(state: MacroState) {
                     }
                 }
                 EventType::KeyPress(key) => {
+                    if HOTKEY_KEYS.contains(&key) {
+                        return;
+                    }
+
                     if held.insert(key) {
                         Some(EventKind::KeyDown { key })
                     } else {
@@ -59,6 +64,10 @@ pub fn start(state: MacroState) {
                     }
                 }
                 EventType::KeyRelease(key) => {
+                    if HOTKEY_KEYS.contains(&key) {
+                        return;
+                    }
+
                     if held.remove(&key) {
                         Some(EventKind::KeyUp { key })
                     } else {
