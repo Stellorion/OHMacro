@@ -1,35 +1,50 @@
+//! What Play and Record do. Used by both the buttons and the hotkeys.
 use crate::macros::player;
+pub use crate::macros::storage::{save, save_settings};
+use crate::macros::trim::trim;
 use crate::{app_state::AppState, macros::event::MacroEvent};
 use std::sync::atomic::Ordering;
-use tauri::AppHandle;
+use tauri::{AppHandle, Emitter, Manager};
 
 /// Start/stop Macro. Returns the NEW running state.
-pub fn toggle_macro(app: &AppHandle, state: &AppState) -> bool {
-    let now_running = !state.macro_cmd.is_running.fetch_xor(true, Ordering::SeqCst);
+pub fn toggle_play(app: &AppHandle, state: &AppState) -> bool {
+    if state.macro_state.is_recording.load(Ordering::SeqCst) {
+        return false;
+    }
+    let now_running = !state.macro_state.is_playing.fetch_xor(true, Ordering::SeqCst);
     if now_running {
-        player::play(state.macro_cmd.clone(), app.clone());
+        let options = state.settings.lock().unwrap().playback;
+        player::play(state.macro_state.clone(), app.clone(), options);
     }
     now_running
 }
 
-/// Removes every recorded event.
-pub fn clear_macro_events(state: &AppState) {
-    state.macro_cmd.macro_events.lock().unwrap().clear();
-}
-
-/// Start/stop Record. Returns the running state.
-pub fn toggle_record(state: &AppState) -> bool {
-    let now_recording = !state
-        .macro_cmd
-        .is_recording
-        .fetch_xor(true, Ordering::SeqCst);
-    if now_recording {
-        clear_macro_events(state);
+/// Start/stop Record. Asks the UI first if a macro would be replaced.
+pub fn toggle_record(app: &AppHandle, state: &AppState, from_ui: bool) -> bool {
+    let flags = &state.macro_state;
+    if flags.is_playing.load(Ordering::SeqCst) {
+        return false;
     }
-    now_recording
+    if flags.is_recording.load(Ordering::SeqCst) {
+        flags.is_recording.store(false, Ordering::SeqCst);
+        trim(state, from_ui);
+        save(app, state);
+        return false;
+    }
+    if !flags.macro_events.lock().unwrap().is_empty() {
+        if let Some(window) = app.get_webview_window("main") {
+            let _ = window.show();
+            let _ = window.unminimize();
+            let _ = window.set_focus();
+        }
+        let _ = app.emit("confirm-replace", ());
+        return false;
+    }
+    flags.is_recording.store(true, Ordering::SeqCst);
+    true
 }
 
 /// Returns a copy of all recorded macro events.
 pub fn macro_events(state: &AppState) -> Vec<MacroEvent> {
-    state.macro_cmd.macro_events.lock().unwrap().clone()
+    state.macro_state.macro_events.lock().unwrap().clone()
 }

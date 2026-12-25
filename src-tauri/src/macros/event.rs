@@ -1,3 +1,4 @@
+//! The data that makes up a macro.
 use rdev::Key;
 use serde::{Deserialize, Serialize};
 
@@ -24,6 +25,7 @@ pub enum EventKind {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct MacroEvent {
     pub enabled: bool,
     pub delay_ms: u64, // time since the previous event

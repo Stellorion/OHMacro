@@ -3,3 +3,7 @@ pub mod listener;
 pub mod player;
 pub mod service;
 pub mod state;
+pub mod input;
+pub mod recorder;
+pub mod storage;
+pub mod trim;

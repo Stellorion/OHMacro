@@ -46,3 +46,26 @@ body {
   scrollbar-width: thin;
   scrollbar-color: rgba(150, 150, 150, 0.3) transparent;
 }
+
+/* Color names that shadcn components expect */
+@custom-variant dark (&:is(.dark *));
+@theme inline {
+  --color-background: var(--color-app-bg);
+  --color-foreground: var(--color-app-text-primary);
+  --color-card: var(--color-app-surface);
+  --color-card-foreground: var(--color-app-text-primary);
+  --color-popover: var(--color-app-surface);
+  --color-primary: var(--color-app-red);
+  --color-muted: var(--color-app-surface-hover);
+  --color-muted-foreground: var(--color-app-text-muted);
+  --color-accent: var(--color-app-surface-hover);
+  --color-destructive: var(--color-app-red);
+  --color-border: var(--color-app-border);
+  --color-input: var(--color-app-border);
+  --color-ring: var(--color-app-red);
+  --color-primary-foreground: white;
+}
+
+* {
+  border-color: var(--color-app-border);
+}

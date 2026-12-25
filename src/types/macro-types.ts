@@ -1,11 +1,12 @@
+// Shape of the UI store.
 import { MacroEvent } from "./macro-events";
 
-export interface MacroTypes {
-    isRunning: boolean;
+export interface MacroStore {
+    isPlaying: boolean;
     isRecording: boolean;
     macroEvents: MacroEvent[];
 
-    setRunningState: (isRunning: boolean) => void;
+    setPlayingState: (isPlaying: boolean) => void;
     setRecordingState: (isRecording: boolean) => void;
     setMacroEvents: (events: MacroEvent[]) => void;
 }

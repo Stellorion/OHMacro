@@ -1,12 +1,12 @@
-use crate::macros::event::{EventKind, MacroEvent, MouseButton};
+//! Watches mouse and keyboard and stores events while recording.
+use crate::macros::event::{EventKind, MouseButton};
+use crate::macros::recorder;
 use crate::macros::state::MacroState;
 use rdev::{Event, EventType, listen};
 use std::collections::HashSet;
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 
-const MOVE_INTERVAL: Duration = Duration::from_millis(30);
-const HOTKEY_KEYS: [rdev::Key; 2] = [rdev::Key::F9, rdev::Key::F10];
 
 fn convert_button(button: rdev::Button) -> Option<MouseButton> {
     match button {
@@ -17,11 +17,10 @@ fn convert_button(button: rdev::Button) -> Option<MouseButton> {
     }
 }
 
-pub fn start(state: MacroState) {
+pub fn start(state: MacroState, skip: Vec<rdev::Key>) {
     std::thread::spawn(move || {
         let mut last_pos = (0, 0);
         let mut last_time: Option<Instant> = None;
-        let mut last_move: Option<Instant> = None;
         let mut held: HashSet<rdev::Key> = HashSet::new();
 
         let result = listen(move |event: Event| {
@@ -33,27 +32,18 @@ pub fn start(state: MacroState) {
             // 2. the gate
             if !state.is_recording.load(Ordering::SeqCst) {
                 last_time = None;
-                last_move = None;
                 held.clear();
                 return;
             }
 
             // 3. convert the rdev event into your EventKind
             let kind = match event.event_type {
-                EventType::MouseMove { x, y } => {
-                    let due = last_move.map_or(true, |t| t.elapsed() >= MOVE_INTERVAL);
-                    if due {
-                        last_move = Some(Instant::now());
-                        Some(EventKind::MouseMove {
-                            x: x as i32,
-                            y: y as i32,
-                        })
-                    } else {
-                        None
-                    }
-                }
+                EventType::MouseMove { x, y } => Some(EventKind::MouseMove {
+                    x: x as i32,
+                    y: y as i32,
+                }),
                 EventType::KeyPress(key) => {
-                    if HOTKEY_KEYS.contains(&key) {
+                    if skip.contains(&key) {
                         return;
                     }
 
@@ -64,7 +54,7 @@ pub fn start(state: MacroState) {
                     }
                 }
                 EventType::KeyRelease(key) => {
-                    if HOTKEY_KEYS.contains(&key) {
+                    if skip.contains(&key) {
                         return;
                     }
 
@@ -99,14 +89,11 @@ pub fn start(state: MacroState) {
             let delay_ms = last_time
                 .map(|t| now.duration_since(t).as_millis() as u64)
                 .unwrap_or(0);
-            last_time = Some(now);
+            // advance by whole milliseconds, so fractions are not lost
+            last_time = Some(last_time.map_or(now, |t| t + Duration::from_millis(delay_ms)));
 
-            // 5. push a MacroEvent into state.macro_events
-            state.macro_events.lock().unwrap().push(MacroEvent {
-                enabled: true,
-                delay_ms,
-                kind,
-            });
+            // 5. store it
+            recorder::add(&state, kind, delay_ms);
         });
 
         if let Err(error) = result {

@@ -1,3 +1,4 @@
+// Frontend copy of the Rust event types.
 export type MouseButton = "Left" | "Middle" | "Right";
 
 export type EventKind =
@@ -14,4 +15,10 @@ export interface MacroEvent {
   enabled: boolean;
   delayMs: number;
   kind: EventKind;
+}
+
+export interface Playback {
+  repeat: number; // 0 = loop
+  speed: number;
+  gapMs: number;
 }

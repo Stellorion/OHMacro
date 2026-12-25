@@ -1,13 +1,14 @@
+// UI state shared between components.
 import { create } from "zustand";
-import { MacroTypes } from "../types/macro-types";
+import { MacroStore } from "../types/macro-types";
 
-export const useMacroStore = create<MacroTypes>((set) => ({
-    isRunning: false,
+export const useMacroStore = create<MacroStore>((set) => ({
+    isPlaying: false,
     isRecording: false,
     macroEvents: [],
 
-    setRunningState: (isRunning) =>
-        set({ isRunning }),
+    setPlayingState: (isPlaying) =>
+        set({ isPlaying }),
     setRecordingState: (isRecording) =>
         set({ isRecording }),
     setMacroEvents: (events) => 

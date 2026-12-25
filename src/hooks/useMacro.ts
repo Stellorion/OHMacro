@@ -1,11 +1,12 @@
+// Connects the UI to the backend: play, record, and their events.
 import { useEffect } from "react";
 import { MacroService } from "../services/MacroService";
 import { useMacroStore } from "../store/useMacroStore";
 import { listen } from "@tauri-apps/api/event";
 
 export const useMacro = () => {
-  const isRunning = useMacroStore((state) => state.isRunning);
-  const setRunningState = useMacroStore((state) => state.setRunningState);
+  const isPlaying = useMacroStore((state) => state.isPlaying);
+  const setPlayingState = useMacroStore((state) => state.setPlayingState);
   const isRecording = useMacroStore((state) => state.isRecording);
   const setRecordingState = useMacroStore((state) => state.setRecordingState);
   const macroEvents = useMacroStore((state) => state.macroEvents);
@@ -22,7 +23,7 @@ export const useMacro = () => {
 
   useEffect(() => {
     const unlistenMacro = listen("macro-finished", () => {
-      setRunningState(false);
+      setPlayingState(false);
     });
     const unlistenRecording = listen<boolean>(
       "recording-changed",
@@ -35,7 +36,7 @@ export const useMacro = () => {
       },
     );
     const unlistenPlaying = listen<boolean>("playing-changed", (e) => {
-      setRunningState(e.payload);
+      setPlayingState(e.payload);
     });
     return () => {
       unlistenMacro.then((f) => f());
@@ -44,10 +45,10 @@ export const useMacro = () => {
     };
   }, []);
 
-  const toggleMacro = async () => {
+  const togglePlay = async () => {
     try {
-      const isRunningNow = await MacroService.toggleMacro();
-      setRunningState(isRunningNow);
+      const isRunningNow = await MacroService.togglePlay();
+      setPlayingState(isRunningNow);
     } catch (error) {
       console.log("Unable to toggle the Macro:", error);
     }
@@ -67,10 +68,10 @@ export const useMacro = () => {
   };
 
   return {
-    isRunning,
+    isPlaying,
     isRecording,
     macroEvents,
-    toggleMacro,
+    togglePlay,
     toggleRecord,
     loadMacroEvents,
   };
