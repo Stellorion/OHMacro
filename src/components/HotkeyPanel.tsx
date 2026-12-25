@@ -1,3 +1,4 @@
+import { Keyboard } from "lucide-react";
 // Click a hotkey, then press the keys you want. Esc cancels.
 import { KeyboardEvent, useState } from "react";
 import { MacroService } from "../services/MacroService";
@@ -36,7 +37,7 @@ export function HotkeyPanel({ settings, update, disabled }: PanelProps) {
   };
 
   return (
-    <Panel title="Hotkeys" subtitle="Click one, then press your keys">
+    <Panel icon={<Keyboard />} title="Hotkeys" subtitle="Click one, then press your keys">
       {([["record_hotkey", "Record"], ["play_hotkey", "Play"]] as const).map(([name, label]) => (
         <div key={name} className={`${lineStyle} justify-between`}>{label}
           <Button variant="outline" className="w-40" disabled={disabled} onClick={() => start(name)}

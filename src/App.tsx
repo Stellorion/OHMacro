@@ -18,9 +18,14 @@ export default function App() {
   const { isPlaying, isRecording, macroEvents, togglePlay, toggleRecord, loadMacroEvents } = useMacro();
   const { setMacroEvents, setRecordingState } = useMacroStore();
   const store = useSettings();
-  const [selected, setSelected] = useState(-1); // index of the row's first event
+  const [selected, setSelected] = useState({ start: -1, raw: false });
+  const [jump, setJump] = useState<{ start: number } | null>(null);
   const [isAsking, setIsAsking] = useState(false); // "replace macro?" banner
   const rows = groupEvents(macroEvents);
+  // a sub event is inspected on its own, otherwise the whole row
+  const inspected = selected.raw && macroEvents[selected.start]
+    ? { ...groupEvents([macroEvents[selected.start]])[0], start: selected.start, indices: [selected.start] }
+    : rows.find((r) => r.start === selected.start);
   const isBusy = isPlaying || isRecording;
 
   useEffect(() => {
@@ -28,7 +33,7 @@ export default function App() {
     const unlisten = listen("confirm-replace", () => setIsAsking(true));
     // an imported profile brought a different macro
     const unlistenImport = listen("macro-changed", () => {
-      setSelected(-1);
+      setSelected({ start: -1, raw: false });
       loadMacroEvents();
     });
     return () => {
@@ -47,7 +52,7 @@ export default function App() {
     setIsAsking(false);
     setRecordingState(await MacroService.recordReplace());
     setMacroEvents([]);
-    setSelected(-1);
+    setSelected({ start: -1, raw: false });
   };
 
   return (
@@ -58,11 +63,12 @@ export default function App() {
         onPlay={togglePlay} onRecord={toggleRecord} onKeep={() => setIsAsking(false)} onReplace={replace} />
       <div className="grid items-start gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
-          <Timeline events={macroEvents} rows={rows} selected={selected} onSelect={setSelected} />
-          <EventList events={macroEvents} rows={rows} selected={selected} disabled={isBusy} onSelect={setSelected} onSave={save} />
+          <Timeline events={macroEvents} rows={rows} selected={selected.start}
+            onSelect={(start) => { setSelected({ start, raw: false }); setJump({ start }); }} />
+          <EventList events={macroEvents} rows={rows} selected={selected} jump={jump} disabled={isBusy} onSelect={setSelected} onSave={save} />
         </div>
         <div className="space-y-4">
-          <Inspector number={rows.findIndex((r) => r.start === selected) + 1} total={rows.length} events={macroEvents} row={rows.find((r) => r.start === selected)} disabled={isBusy} onSave={save} />
+          <Inspector number={rows.findIndex((r) => r.indices.includes(selected.start)) + 1} total={rows.length} events={macroEvents} row={inspected} disabled={isBusy} onSave={save} />
           <SettingsPanels store={store} disabled={isBusy} />
         </div>
       </div>

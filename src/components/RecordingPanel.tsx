@@ -1,3 +1,4 @@
+import { Circle } from "lucide-react";
 // What gets captured while recording.
 import { NativeSelect, NativeSelectOption } from "./common/NativeSelect";
 import { Switch } from "./common/Switch";
@@ -14,7 +15,7 @@ const TOGGLES = [
 export function RecordingPanel({ settings, update, disabled }: PanelProps) {
   const row = `${lineStyle} justify-between`;
   return (
-    <Panel title="Recording">
+    <Panel title="Recording" subtitle="What gets captured" icon={<Circle />}>
       {TOGGLES.map(([name, label]) => (
         <label key={name} className={row}>{label}
           <Switch disabled={disabled} checked={settings[name]} onCheckedChange={(on) => update({ [name]: on })} />

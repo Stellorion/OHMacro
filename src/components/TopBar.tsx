@@ -14,7 +14,8 @@ export function TopBar(p: Props) {
   return (
     <Panel title={
         <>
-          <span className="block text-xs text-app-text-muted">
+          <span className="flex items-center gap-2 text-xs text-app-text-muted">
+            <span className={`size-2 rounded-full ${p.isRecording || p.isPlaying ? "bg-app-red" : "bg-green-500"}`} />
             {p.isRecording ? "Recording" : p.isPlaying ? "Playing" : "Ready"}
           </span>
           {/* key: show the new name after an import or export */}

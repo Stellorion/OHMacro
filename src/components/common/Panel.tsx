@@ -1,16 +1,19 @@
 // The one card layout every section uses (built on the shadcn Card).
 import { ReactNode } from "react";
-import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "./Card";
+import { Card, CardDescription, CardHeader, CardTitle } from "./Card";
 
-export const lineStyle = "flex items-center gap-3 border-t px-4 py-2.5 text-sm";
+export const lineStyle = "flex min-h-12 items-center gap-3 border-b px-4 py-2 text-sm last:border-b-0";
 
-export function Panel({ title, subtitle, action, children }: { title: ReactNode; subtitle?: string; action?: ReactNode; children: ReactNode }) {
+export function Panel({ icon, title, subtitle, action, children }: { icon?: ReactNode; title: ReactNode; subtitle?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <Card className="gap-0 py-0">
-      <CardHeader className="items-center py-3">
-        <CardTitle>{title}</CardTitle>
-        {subtitle && <CardDescription>{subtitle}</CardDescription>}
-        {action && <CardAction>{action}</CardAction>}
+      <CardHeader className="flex min-h-14 items-center gap-3 border-b px-4 py-2.5">
+        {icon && <span className="text-app-text-muted [&>svg]:size-4">{icon}</span>}
+        <div className="flex-1">
+          <CardTitle className="text-sm">{title}</CardTitle>
+          {subtitle && <CardDescription className="text-xs">{subtitle}</CardDescription>}
+        </div>
+        {action}
       </CardHeader>
       {children}
     </Card>
