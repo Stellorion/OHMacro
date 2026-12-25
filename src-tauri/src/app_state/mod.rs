@@ -1,16 +1,16 @@
 //! Everything the app keeps in memory.
-use crate::macros::state::MacroState;
+use crate::{macros::state::MacroState, settings::Settings};
+use std::sync::{Arc, Mutex};
 
 pub struct AppState {
     pub macro_state: MacroState,
-    pub settings: std::sync::Mutex<crate::settings::Settings>,
+    pub settings: Arc<Mutex<Settings>>, // same settings the recorder reads
 }
 
 impl Default for AppState {
     fn default() -> Self {
-        Self {
-            macro_state: MacroState::default(),
-            settings: Default::default(),
-        }
+        let macro_state = MacroState::default();
+        let settings = macro_state.settings.clone();
+        Self { macro_state, settings }
     }
 }

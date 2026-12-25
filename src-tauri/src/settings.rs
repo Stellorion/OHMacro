@@ -22,7 +22,13 @@ pub struct Settings {
     pub record_hotkey: String,
     pub play_hotkey: String,
     pub playback: Playback,
-    pub stops_only: bool, // record only where the mouse stops
+    pub stops_only: bool,
+    pub capture_clicks: bool,
+    pub capture_moves: bool,
+    pub capture_keys: bool,
+    pub real_delays: bool,
+    pub keep_in_tray: bool,
+    pub profile_name: String, // title shown at the top // record only where the mouse stops
 }
 
 impl Default for Settings {
@@ -32,6 +38,12 @@ impl Default for Settings {
             play_hotkey: String::from("ctrl+F10"),
             playback: Playback::default(),
             stops_only: false,
+            capture_clicks: true,
+            capture_moves: true,
+            capture_keys: true,
+            real_delays: true,
+            keep_in_tray: true,
+            profile_name: String::from("Untitled macro"),
         }
     }
 }
@@ -41,13 +53,21 @@ pub fn parse_settings(text: &str) -> Settings {
 }
 
 impl Settings {
-    /// Main keys of both hotkeys. The recorder never captures these.
-    pub fn hotkey_keys(&self) -> Vec<Key> {
-        [&self.record_hotkey, &self.play_hotkey]
-            .iter()
-            .filter_map(|h| h.rsplit('+').next())
-            .filter_map(|k| serde_json::from_value(serde_json::json!(k)).ok())
-            .collect()
+    /// True if pressing `key` while `held` modifiers are down triggers a hotkey.
+    /// Such a press is not recorded, but the same key on its own still is.
+    pub fn is_hotkey(&self, key: Key, held: &std::collections::HashSet<Key>) -> bool {
+        [&self.record_hotkey, &self.play_hotkey].iter().any(|hotkey| {
+            let mut parts: Vec<&str> = hotkey.split('+').collect();
+            let main = parts.pop().unwrap_or_default().replace("Digit", "Num");
+            let is_main = serde_json::from_value::<Key>(serde_json::json!(main)).is_ok_and(|k| k == key);
+            is_main
+                && parts.iter().all(|part| match part.to_lowercase().as_str() {
+                    "ctrl" => held.contains(&Key::ControlLeft) || held.contains(&Key::ControlRight),
+                    "shift" => held.contains(&Key::ShiftLeft) || held.contains(&Key::ShiftRight),
+                    "alt" => held.contains(&Key::Alt) || held.contains(&Key::AltGr),
+                    _ => false,
+                })
+        })
     }
 
     /// Modifier keys used by the record hotkey.

@@ -1,63 +1,54 @@
-//! App start-up: loads saved data, registers hotkeys and commands.
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
+//! App start-up: loads saved data, then sets up hotkeys, tray and commands.
 mod app_state;
 mod commands;
+mod hotkeys;
+mod indicator;
 mod macros;
 mod settings;
+mod tray;
 
+use crate::app_state::AppState;
 use commands::registry::all_commands;
-use tauri::Emitter;
-use tauri::Manager;
-use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
-
-use crate::{app_state::AppState, macros::service};
+use tauri::{Manager, WindowEvent};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let state = app_state::AppState::default();
-
     tauri::Builder::default()
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .manage(AppState::default())
         .setup(|app| {
             let state = app.state::<AppState>();
             let dir = app.path().app_config_dir()?;
             let read = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap_or_default();
-            let settings = settings::parse_settings(&read("settings.json"));
+            *state.settings.lock().unwrap() = settings::parse_settings(&read("settings.json"));
             *state.macro_state.macro_events.lock().unwrap() =
                 serde_json::from_str(&read("macro.json")).unwrap_or_default();
-            macros::listener::start(state.macro_state.clone(), settings.hotkey_keys());
-            state.macro_state.stops_only.store(settings.stops_only, std::sync::atomic::Ordering::SeqCst);
-            *state.settings.lock().unwrap() = settings.clone();
 
-            app.global_shortcut()
-                .on_shortcut(settings.play_hotkey.as_str(), |app, _shortcut, event| {
-                    if event.state == ShortcutState::Pressed {
-                        let state = app.state::<AppState>();
-                        let handle = app.app_handle();
-                        let playing = service::toggle_play(handle, &state);
-                        if let Err(error) = app.emit("playing-changed", playing) {
-                            eprintln!("Failed to emit playing-changed event: {}", error);
-                        }
-
-                        println!("playing={}", playing)
-                    }
-                })?;
-            app.global_shortcut()
-                .on_shortcut(settings.record_hotkey.as_str(), |app, _shortcut, event| {
-                    if event.state == ShortcutState::Pressed {
-                        let state = app.state::<AppState>();
-                        let recording = service::toggle_record(app, &state, false);
-                        if let Err(error) = app.emit("recording-changed", recording) {
-                            eprintln!("Failed to emit recording-changed event: {}", error);
-                        }
-
-                        println!("recording={}", recording);
-                    }
-                })?;
+            macros::listener::start(state.macro_state.clone());
+            if let Err(error) = hotkeys::register(app.handle()) {
+                eprintln!("Hotkeys not registered: {error}");
+            }
+            tray::create(app)?;
+            indicator::create(app)?;
             Ok(())
         })
-        .manage(state)
-        .plugin(tauri_plugin_opener::init())
+        // closing the window only hides it when "keep in tray" is on
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() != "main" {
+                    return;
+                }
+                if window.state::<AppState>().settings.lock().unwrap().keep_in_tray {
+                    api.prevent_close();
+                    let _ = window.hide();
+                } else {
+                    // the hidden indicator window would otherwise keep the app running
+                    window.app_handle().exit(0);
+                }
+            }
+        })
         .invoke_handler(all_commands!())
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

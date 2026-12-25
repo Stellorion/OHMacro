@@ -17,16 +17,25 @@ fn convert_button(button: rdev::Button) -> Option<MouseButton> {
     }
 }
 
-pub fn start(state: MacroState, skip: Vec<rdev::Key>) {
+pub fn start(state: MacroState) {
     std::thread::spawn(move || {
         let mut last_pos = (0, 0);
         let mut last_time: Option<Instant> = None;
         let mut held: HashSet<rdev::Key> = HashSet::new();
 
+        // every key currently down, tracked even while not recording
+        let mut down: HashSet<rdev::Key> = HashSet::new();
+
         let result = listen(move |event: Event| {
             // 1. always track the mouse position, even when not recording
             if let EventType::MouseMove { x, y } = event.event_type {
                 last_pos = (x as i32, y as i32);
+            }
+
+            match event.event_type {
+                EventType::KeyPress(key) => { down.insert(key); }
+                EventType::KeyRelease(key) => { down.remove(&key); }
+                _ => {}
             }
 
             // 2. the gate
@@ -43,7 +52,7 @@ pub fn start(state: MacroState, skip: Vec<rdev::Key>) {
                     y: y as i32,
                 }),
                 EventType::KeyPress(key) => {
-                    if skip.contains(&key) {
+                    if state.settings.lock().unwrap().is_hotkey(key, &down) {
                         return;
                     }
 
@@ -54,10 +63,7 @@ pub fn start(state: MacroState, skip: Vec<rdev::Key>) {
                     }
                 }
                 EventType::KeyRelease(key) => {
-                    if skip.contains(&key) {
-                        return;
-                    }
-
+                    // a release is only kept if its press was
                     if held.remove(&key) {
                         Some(EventKind::KeyUp { key })
                     } else {
@@ -89,11 +95,11 @@ pub fn start(state: MacroState, skip: Vec<rdev::Key>) {
             let delay_ms = last_time
                 .map(|t| now.duration_since(t).as_millis() as u64)
                 .unwrap_or(0);
-            // advance by whole milliseconds, so fractions are not lost
-            last_time = Some(last_time.map_or(now, |t| t + Duration::from_millis(delay_ms)));
-
-            // 5. store it
-            recorder::add(&state, kind, delay_ms);
+            // 5. store it. Ignored events do not reset the clock,
+            // and whole milliseconds are added so fractions are not lost.
+            if recorder::add(&state, kind, delay_ms) {
+                last_time = Some(last_time.map_or(now, |t| t + Duration::from_millis(delay_ms)));
+            }
         });
 
         if let Err(error) = result {

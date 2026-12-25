@@ -9,10 +9,11 @@ macro_rules! all_commands {
             commands::macro_commands::macro_events,
             commands::macro_commands::record_replace,
             commands::macro_commands::set_events,
-            commands::macro_commands::playback,
-            commands::macro_commands::set_playback,
-            commands::macro_commands::stops_only,
-            commands::macro_commands::set_stops_only,
+            commands::settings_commands::get_settings,
+            commands::settings_commands::set_settings,
+            commands::settings_commands::pause_hotkeys,
+            commands::profile_commands::export_profile,
+            commands::profile_commands::import_profile,
         ]
     };
 }
