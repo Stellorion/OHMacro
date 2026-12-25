@@ -11,12 +11,36 @@ export const useMacro = () => {
   const macroEvents = useMacroStore((state) => state.macroEvents);
   const setMacroEvents = useMacroStore((state) => state.setMacroEvents);
 
+  const loadMacroEvents = async () => {
+    try {
+      const events = await MacroService.getMacroEvents();
+      setMacroEvents(events);
+    } catch (error) {
+      console.log("Unable to load macro events:", error);
+    }
+  };
+
   useEffect(() => {
-    const unlisten = listen("macro-finished", () => {
-      setRunningState(false)
+    const unlistenMacro = listen("macro-finished", () => {
+      setRunningState(false);
+    });
+    const unlistenRecording = listen<boolean>(
+      "recording-changed",
+      async (e) => {
+        setRecordingState(e.payload);
+
+        if (e.payload === false) {
+          await loadMacroEvents();
+        }
+      },
+    );
+    const unlistenPlaying = listen<boolean>("playing-changed", (e) => {
+      setRunningState(e.payload);
     });
     return () => {
-      unlisten.then((f) => f());
+      unlistenMacro.then((f) => f());
+      unlistenRecording.then((f) => f());
+      unlistenPlaying.then((f) => f());
     };
   }, []);
 
@@ -39,15 +63,6 @@ export const useMacro = () => {
       }
     } catch (error) {
       console.error("Unable to toggle recording:", error);
-    }
-  };
-
-  const loadMacroEvents = async () => {
-    try {
-      const events = await MacroService.getMacroEvents();
-      setMacroEvents(events);
-    } catch (error) {
-      console.log("Unable to load macro events:", error);
     }
   };
 
