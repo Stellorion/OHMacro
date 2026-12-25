@@ -26,10 +26,6 @@ export function EventList({ events, rows, selected, disabled, onSelect, onSave }
     onSave([...events.slice(0, at), ...added, ...events.slice(at)]);
   };
 
-  // how many rows of each action there are, e.g. { "Key press": 5 }
-  const counts: Record<string, number> = {};
-  rows.forEach((r) => { counts[r.action] = (counts[r.action] ?? 0) + 1; });
-
   const renderRow = (row: Row, isChild = false) => (
     <EventRow key={`${isChild}-${row.start}`} row={row}
       number={isChild ? undefined : rows.indexOf(row) + 1} isChild={isChild} disabled={disabled}
@@ -49,9 +45,15 @@ export function EventList({ events, rows, selected, disabled, onSelect, onSave }
           <Button key={label} variant="outline" size="sm" disabled={disabled} onClick={() => insert(make())}>{label}</Button>
         ))}
       </div>
-      <div className={`${lineStyle} flex-wrap text-app-text-muted`}>
-        <span>{rows.length} actions ({events.length} raw events)</span>
-        {Object.entries(counts).map(([action, count]) => <span key={action}>{action}: {count}</span>)}
+      {/* column titles: widths match EventRow */}
+      <div className={`${lineStyle} text-app-text-muted`}>
+        <span className="w-4" />
+        <span className="w-8 text-right">#</span>
+        <span className="w-8">On</span>
+        <span className="w-28">Action</span>
+        <span className="flex-1">Details</span>
+        <span className="w-24 text-right">Delay</span>
+        <span className="w-5" />
       </div>
       {!events.length && <p className={lineStyle}>Press Record to capture your first macro.</p>}
       {rows.map((row) => (

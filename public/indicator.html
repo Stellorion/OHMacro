@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- The badge that flashes next to the mouse when playback starts or ends. -->
+<html>
+  <body style="margin: 0; background: transparent; overflow: hidden; user-select: none">
+    <div id="badge" style="display: inline-block; padding: 5px 9px; border-radius: 9px; opacity: 0;
+      color: white; font: bold 12px 'Segoe UI', sans-serif; white-space: nowrap"></div>
+    <script>
+      let fadeTimer;
+      // called from indicator.rs
+      function flash(enabled) {
+        const badge = document.getElementById("badge");
+        clearTimeout(fadeTimer);
+        badge.textContent = enabled ? "OHM ENABLED" : "OHM DISABLED";
+        badge.style.background = enabled ? "#0f4d37" : "#6b1d1d";
+        badge.style.transition = "none"; // appear at once
+        badge.style.opacity = "1";
+        fadeTimer = setTimeout(() => {
+          badge.style.transition = "opacity 0.4s";
+          badge.style.opacity = "0";
+        }, 1000);
+      }
+    </script>
+  </body>
+</html>

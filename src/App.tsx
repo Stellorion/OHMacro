@@ -11,12 +11,13 @@ import { TopBar } from "./components/TopBar";
 import { Timeline } from "./components/Timeline";
 import { EventList } from "./components/EventList";
 import { Inspector } from "./components/Inspector";
-import { RecordingPanel } from "./components/RecordingPanel";
-import { PlaybackPanel } from "./components/PlaybackPanel";
+import { SettingsPanels } from "./components/SettingsPanels";
+import { useSettings } from "./hooks/useSettings";
 
 export default function App() {
   const { isPlaying, isRecording, macroEvents, togglePlay, toggleRecord, loadMacroEvents } = useMacro();
   const { setMacroEvents, setRecordingState } = useMacroStore();
+  const store = useSettings();
   const [selected, setSelected] = useState(-1); // index of the row's first event
   const [isAsking, setIsAsking] = useState(false); // "replace macro?" banner
   const rows = groupEvents(macroEvents);
@@ -25,7 +26,15 @@ export default function App() {
   useEffect(() => {
     loadMacroEvents();
     const unlisten = listen("confirm-replace", () => setIsAsking(true));
-    return () => { unlisten.then((stop) => stop()); };
+    // an imported profile brought a different macro
+    const unlistenImport = listen("macro-changed", () => {
+      setSelected(-1);
+      loadMacroEvents();
+    });
+    return () => {
+      unlisten.then((stop) => stop());
+      unlistenImport.then((stop) => stop());
+    };
   }, []);
 
   // show the edit immediately, then save it in the backend
@@ -43,17 +52,18 @@ export default function App() {
 
   return (
     <main className="min-h-screen space-y-4 bg-app-bg p-4 text-app-text-primary [color-scheme:dark]">
-      <TopBar isPlaying={isPlaying} isRecording={isRecording} isAsking={isAsking}
+      <TopBar name={store.settings?.profile_name} onRename={(profile_name) => store.update({ profile_name })}
+        recordKey={store.settings?.record_hotkey} playKey={store.settings?.play_hotkey}
+        isPlaying={isPlaying} isRecording={isRecording} isAsking={isAsking}
         onPlay={togglePlay} onRecord={toggleRecord} onKeep={() => setIsAsking(false)} onReplace={replace} />
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_22rem]">
+      <div className="grid items-start gap-4 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
           <Timeline events={macroEvents} rows={rows} selected={selected} onSelect={setSelected} />
           <EventList events={macroEvents} rows={rows} selected={selected} disabled={isBusy} onSelect={setSelected} onSave={save} />
         </div>
         <div className="space-y-4">
-          <Inspector events={macroEvents} row={rows.find((r) => r.start === selected)} disabled={isBusy} onSave={save} />
-          <PlaybackPanel />
-          <RecordingPanel disabled={isBusy} />
+          <Inspector number={rows.findIndex((r) => r.start === selected) + 1} total={rows.length} events={macroEvents} row={rows.find((r) => r.start === selected)} disabled={isBusy} onSave={save} />
+          <SettingsPanels store={store} disabled={isBusy} />
         </div>
       </div>
     </main>

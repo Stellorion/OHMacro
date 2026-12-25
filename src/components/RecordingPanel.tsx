@@ -1,23 +1,28 @@
-// How the mouse is recorded.
-import { useEffect, useState } from "react";
-import { MacroService } from "../services/MacroService";
+// What gets captured while recording.
 import { NativeSelect, NativeSelectOption } from "./common/NativeSelect";
+import { Switch } from "./common/Switch";
 import { Panel, lineStyle } from "./common/Panel";
+import { PanelProps } from "./SettingsPanels";
 
-export function RecordingPanel({ disabled }: { disabled: boolean }) {
-  const [stopsOnly, setStopsOnly] = useState(false);
-  useEffect(() => { MacroService.getStopsOnly().then(setStopsOnly); }, []);
+const TOGGLES = [
+  ["capture_clicks", "Mouse clicks and scroll"],
+  ["capture_moves", "Mouse movement"],
+  ["capture_keys", "Keyboard input"],
+  ["real_delays", "Capture real delays (otherwise 80 ms)"],
+] as const;
 
-  const change = (value: boolean) => {
-    setStopsOnly(value);
-    MacroService.setStopsOnly(value);
-  };
-
+export function RecordingPanel({ settings, update, disabled }: PanelProps) {
+  const row = `${lineStyle} justify-between`;
   return (
     <Panel title="Recording">
-      <label className={`${lineStyle} justify-between`}>Mouse movement
-        <NativeSelect disabled={disabled} value={stopsOnly ? "stops" : "full"}
-          onChange={(e) => change(e.target.value === "stops")}>
+      {TOGGLES.map(([name, label]) => (
+        <label key={name} className={row}>{label}
+          <Switch disabled={disabled} checked={settings[name]} onCheckedChange={(on) => update({ [name]: on })} />
+        </label>
+      ))}
+      <label className={row}>Movement detail
+        <NativeSelect disabled={disabled || !settings.capture_moves} value={settings.stops_only ? "stops" : "full"}
+          onChange={(e) => update({ stops_only: e.target.value === "stops" })}>
           <NativeSelectOption value="full">Full path</NativeSelectOption>
           <NativeSelectOption value="stops">Start and stops only</NativeSelectOption>
         </NativeSelect>

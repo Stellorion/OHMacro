@@ -2,21 +2,13 @@
 import { Switch } from "./common/Switch";
 import { Input } from "./common/Input";
 import { NativeSelect, NativeSelectOption } from "./common/NativeSelect";
-import { useEffect, useState } from "react";
-import { MacroService } from "../services/MacroService";
+import { PanelProps } from "./SettingsPanels";
 import { Playback } from "../types/macro-events";
 import { Panel, lineStyle } from "./common/Panel";
 
-export function PlaybackPanel() {
-  const [playback, setPlayback] = useState<Playback>({ repeat: 1, speed: 1, gapMs: 250 });
-  useEffect(() => { MacroService.getPlayback().then(setPlayback); }, []);
-
-  // change some options and save them right away
-  const update = (changes: Partial<Playback>) => {
-    const next = { ...playback, ...changes };
-    setPlayback(next);
-    MacroService.setPlayback(next);
-  };
+export function PlaybackPanel({ settings, update: save }: PanelProps) {
+  const { playback } = settings;
+  const update = (changes: Partial<Playback>) => save({ playback: { ...playback, ...changes } });
   const row = `${lineStyle} justify-between`;
 
   return (

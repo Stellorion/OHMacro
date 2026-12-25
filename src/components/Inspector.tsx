@@ -7,9 +7,9 @@ import { Row } from "../lib/group";
 import { MacroEvent } from "../types/macro-events";
 import { Panel, lineStyle } from "./common/Panel";
 
-type Props = { events: MacroEvent[]; row?: Row; disabled: boolean; onSave: (events: MacroEvent[]) => void };
+type Props = { number: number; total: number; events: MacroEvent[]; row?: Row; disabled: boolean; onSave: (events: MacroEvent[]) => void };
 
-export function Inspector({ events, row, disabled, onSave }: Props) {
+export function Inspector({ number, total, events, row, disabled, onSave }: Props) {
   if (!row) return <Panel title="Inspector"><p className={lineStyle}>Select a row to edit it.</p></Panel>;
 
   const inRow = (i: number) => row.indices.includes(i);
@@ -43,7 +43,14 @@ export function Inspector({ events, row, disabled, onSave }: Props) {
   );
 
   return (
-    <Panel title="Inspector">
+    <Panel title="Inspector" subtitle={`Event ${number} of ${total}`} action={
+      <div className="flex gap-2">
+        <Button variant="outline" size="sm" disabled={disabled}
+          onClick={() => onSave([...events.slice(0, after), ...row.indices.map((i) => events[i]), ...events.slice(after)])}>Duplicate</Button>
+        <Button variant="destructive" size="sm" disabled={disabled}
+          onClick={() => onSave(events.filter((_, i) => !inRow(i)))}>Delete</Button>
+      </div>
+    }>
       {numberLine("X", "x")}
       {numberLine("Y", "y")}
       {numberLine("Scroll amount", "delta")}
@@ -60,12 +67,6 @@ export function Inspector({ events, row, disabled, onSave }: Props) {
           <KeyInput value={row.details} disabled={disabled} onCommit={setKeys} />
         </label>
       )}
-      <div className={lineStyle}>
-        <Button variant="outline" disabled={disabled}
-          onClick={() => onSave([...events.slice(0, after), ...row.indices.map((i) => events[i]), ...events.slice(after)])}>Duplicate</Button>
-        <Button variant="destructive" disabled={disabled}
-          onClick={() => onSave(events.filter((_, i) => !inRow(i)))}>Delete</Button>
-      </div>
     </Panel>
   );
 }

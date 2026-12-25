@@ -22,3 +22,17 @@ export interface Playback {
   speed: number;
   gapMs: number;
 }
+
+// Same field names as the Rust Settings struct.
+export interface Settings {
+  record_hotkey: string;
+  play_hotkey: string;
+  playback: Playback;
+  stops_only: boolean;
+  capture_clicks: boolean;
+  capture_moves: boolean;
+  capture_keys: boolean;
+  real_delays: boolean;
+  keep_in_tray: boolean;
+  profile_name: string;
+}

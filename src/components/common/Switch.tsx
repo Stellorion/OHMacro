@@ -1,4 +1,3 @@
-// shadcn/ui switch (Base UI, Nova style).
 "use client"
 
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch"
