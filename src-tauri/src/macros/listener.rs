@@ -56,11 +56,9 @@ pub fn start(state: MacroState) {
                         return;
                     }
 
-                    if held.insert(key) {
-                        Some(EventKind::KeyDown { key })
-                    } else {
-                        None
-                    }
+                    // a held key sends repeated presses: keep them all
+                    held.insert(key);
+                    Some(EventKind::KeyDown { key })
                 }
                 EventType::KeyRelease(key) => {
                     // a release is only kept if its press was
