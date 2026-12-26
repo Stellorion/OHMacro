@@ -65,14 +65,16 @@ export function EventList({ events, rows, selected, jump, disabled, onSelect, on
       dropStyle={isChild ? "" : drag.dropStyle(row.start)}
       onToggleOpen={() => setOpenRows(openRows.includes(row.start) ? openRows.filter((s) => s !== row.start) : [...openRows, row.start])}
       onEnable={(enabled) => change(row.indices, { enabled })}
-      onDelay={(delayMs) => change([row.start], { delayMs })} />
+      onDelay={(value) => change([row.start], events[row.start].kind.type === "Wait"
+        ? { delayMs: 0, kind: { type: "Wait", ms: value } }
+        : { delayMs: value })} />
   );
 
   return (
     <Panel title="Events" subtitle="Select a row to inspect it" icon={<ListVideo />}
       action={<div className="flex gap-2">
-        <Button variant="ghost" size="sm" disabled={disabled || !canUndo} onClick={onUndo} title="Ctrl+Z"><Undo2 /> Undo</Button>
-        <Button variant="ghost" size="sm" disabled={disabled || !events.length} onClick={() => onSave([])}><Trash2 /> Clear all</Button>
+        <Button variant="ghost" className="py-4 border border-app-border" size="sm" disabled={disabled || !canUndo} onClick={onUndo} title="Ctrl+Z"><Undo2 /> Undo</Button>
+        <Button variant="ghost" className="py-4 border border-app-border" size="sm" disabled={disabled || !events.length} onClick={() => onSave([])}><Trash2 /> Clear all</Button>
       </div>}>
       <div className={`${lineStyle} flex-wrap`}>
         <span className="flex items-center gap-1 text-app-text-muted"><Plus size={14} /> Insert</span>
@@ -91,7 +93,7 @@ export function EventList({ events, rows, selected, jump, disabled, onSelect, on
         <span className="flex-1">Details</span>
         <span className="w-28">Delay</span>
       </div>
-      <div ref={list} className="max-h-[28rem] overflow-y-auto">
+      <div ref={list} className="max-h-112 overflow-y-auto">
         {!events.length && <p className={lineStyle}>Press Record to capture your first macro.</p>}
         {rows.map((row) => (
           <div key={row.start}>

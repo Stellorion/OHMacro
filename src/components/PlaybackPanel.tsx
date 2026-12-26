@@ -15,7 +15,7 @@ export function PlaybackPanel({ settings, update: save }: PanelProps) {
   const row = `${lineStyle} justify-between`;
 
   return (
-    <Panel title="Playback" subtitle="Repeat and timing" icon={<Repeat />}>
+    <Panel title="Playback" icon={<Repeat />}>
       <div className={row}>Repeat
         <ToggleGroup variant="outline" value={[mode]} onValueChange={(v) => v[0] && update({ repeat: counts[v[0]] })}>
           {Object.keys(counts).map((name) => <ToggleGroupItem key={name} value={name}>{name}</ToggleGroupItem>)}

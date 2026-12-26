@@ -21,9 +21,9 @@ export function OptionsPanel({ settings, update, disabled, message, busy, runPro
       <div className={`${lineStyle} justify-between`}>
         <div>Profile<p className={hint}>Save or load settings and events</p></div>
         <div className="flex gap-2">
-          <Button variant="outline" disabled={disabled || !!busy} onClick={() => runProfile("import", MacroService.importProfile)}>
+          <Button className="bg-app-bg hover:bg-app-surface border border-app-border" disabled={disabled || !!busy} onClick={() => runProfile("import", MacroService.importProfile)}>
             {busy === "import" ? <Spinner /> : <Upload />} Import</Button>
-          <Button variant="outline" disabled={!!busy} onClick={() => runProfile("export", MacroService.exportProfile)}>
+          <Button className="bg-app-bg hover:bg-app-surface border border-app-border" disabled={!!busy} onClick={() => runProfile("export", MacroService.exportProfile)}>
             {busy === "export" ? <Spinner /> : <Download />} Export</Button>
         </div>
       </div>

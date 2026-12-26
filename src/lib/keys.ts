@@ -25,6 +25,6 @@ export function keyName(key: string): string {
   return key.replace(/^Key|^Num(?=\d)/, "").replace(/^(Control|Shift|Meta)Right$/, "$1");
 }
 
-/** "ctrl+KeyR" is shown as "Ctrl + R". */
+/** "ctrl+KeyR" is shown as "Ctrl+R". */
 export const prettyHotkey = (hotkey = "") =>
-  hotkey.split("+").map((part) => part.replace(/^(Key|Digit)/, "").replace(/^./, (c) => c.toUpperCase())).join(" + ");
+  hotkey.split("+").map((part) => part.replace(/^(Key|Digit)/, "").replace(/^./, (c) => c.toUpperCase())).join("+");

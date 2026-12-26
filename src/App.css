@@ -43,7 +43,6 @@
 /* Firefox support */
 html,
 body {
-  scrollbar-width: thin;
   scrollbar-color: rgba(150, 150, 150, 0.3) transparent;
 }
 
@@ -66,8 +65,10 @@ body {
   --color-primary-foreground: white;
 }
 
-* {
-  border-color: var(--color-app-border);
+@layer base {
+  * {
+    border-color: var(--color-app-border);
+  }
 }
 
 /* Look shared with the autoclicker: near-black fields, red selected buttons */
@@ -111,5 +112,9 @@ input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
 
 /* dropdown list, with a red tick on the chosen item */
-[data-slot="select-content"] { background: var(--color-app-surface); border: 1px solid var(--color-app-border); }
 [data-slot="select-item"] > span.absolute svg { color: var(--color-app-red); }
+
+/* dark window scrollbar and native controls */
+:root.dark { color-scheme: dark; }
+body { background: var(--color-app-bg); }
+* { scrollbar-color: #3a3a3f transparent; }

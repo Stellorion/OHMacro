@@ -13,7 +13,7 @@ type Props = {
 
 const hint = (hotkey?: string) => (
   <span className="text-xs font-normal text-app-text-muted">
-    or press <kbd className="rounded-md border bg-app-input px-1.5 py-0.5 font-mono">{prettyHotkey(hotkey)}</kbd>
+    <kbd className="hotkey-key inline-flex items-center border px-2 py-1 rounded-sm bg-app-bg text-app-text-primary">{prettyHotkey(hotkey)}</kbd>
   </span>
 );
 
@@ -23,8 +23,8 @@ export function TopBar(p: Props) {
     <Panel
       title={
         <div className="normal-case">
-          <span className="flex items-center gap-2 text-xs font-normal text-app-text-muted">
-            <span className={`size-2 rounded-full ${p.isRecording || p.isPlaying ? "bg-app-red" : "bg-green-500"}`} />
+          <span className="flex items-center gap-2 text-xs font-bold text-app-text-muted">
+            <span className={`size-2.5 rounded-full ${p.isRecording || p.isPlaying ? "bg-app-red" : "bg-green-500"}`} />
             {p.isRecording ? "Recording" : p.isPlaying ? "Playing" : "Ready"}
           </span>
           {/* key: show the new name after an import or export */}
@@ -36,14 +36,14 @@ export function TopBar(p: Props) {
       action={
         <div className="flex gap-3">
           <div className="flex flex-col items-center gap-1.5">
-            <Button variant="outline" className={big} onClick={p.onRecord} disabled={p.isPlaying}>
+            <Button variant="outline" className={`${big} py-6`} onClick={p.onRecord} disabled={p.isPlaying}>
               {p.isRecording ? <Square /> : <Circle className="fill-app-red text-app-red" />}
               {p.isRecording ? "Stop" : "Record"}
             </Button>
             {hint(p.recordKey)}
           </div>
           <div className="flex flex-col items-center gap-1.5">
-            <Button className={`${big} text-white`} onClick={p.onPlay} disabled={p.isRecording}>
+            <Button className={`${big} text-white py-6`} onClick={p.onPlay} disabled={p.isRecording}>
               {p.isPlaying ? <Square className="fill-current" /> : <Play className="fill-current" />}
               {p.isPlaying ? "Stop" : "Play"}
             </Button>
@@ -54,8 +54,8 @@ export function TopBar(p: Props) {
       {p.isAsking && (
         <div role="alert" className={lineStyle}>
           <span className="flex-1">Recording will replace your current macro.</span>
-          <Button variant="outline" onClick={p.onKeep}>Keep macro</Button>
-          <Button variant="destructive" onClick={p.onReplace}>Replace and record</Button>
+          <Button variant="outline" className="border border-app-surface hover:bg-app-surface" onClick={p.onKeep}>Keep macro</Button>
+          <Button className="bg-app-surface text-app-red border border-app-red hover:text-app-text-primary" onClick={p.onReplace}>Replace and record</Button>
         </div>
       )}
     </Panel>

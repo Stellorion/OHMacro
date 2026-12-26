@@ -76,21 +76,34 @@ export function Timeline({ events, rows, selected, onSelect }: Props) {
               {ticks.slice(1).map((x) => <span key={x} className="absolute inset-y-0 w-px bg-app-border" style={{ left: x }} />)}
               {marks.map(({ row, x }) => (
                 <div key={row.start}>
-                  {row.action === "Wait" && events[row.start].kind.type === "Wait" && (
-                    <button aria-label="Select wait" onClick={() => onSelect(row.start)}
+                  {events[row.start].kind.type === "Wait" ? (
+                    <button aria-label="Select wait" title={`${row.details} at ${(startTimes[row.start] / 1000).toFixed(2)} s`}
+                      onClick={() => onSelect(row.start)}
                       className={`absolute top-8 h-3 rounded-full bg-app-text-muted/30 ${selected === row.start ? "ring-2 ring-white" : ""}`}
-                      style={{ left: x, width: convert(startTimes[row.start] + (events[row.start].kind as { ms: number }).ms, 0) - x }} />
-                  )}
+                      style={{ left: x, width: Math.max(14, convert(startTimes[row.start] + (events[row.start].kind as { ms: number }).ms, 0) - x) }} />
+                  ) : (
                   <button onClick={() => onSelect(row.start)} style={{ left: x }}
                     title={`${row.action} ${row.details} at ${(startTimes[row.start] / 1000).toFixed(2)} s`}
                     className={`absolute h-7 w-1.5 -translate-x-1/2 rounded-full ${isMouse(row.action) ? "top-2 bg-app-red" : "top-4 bg-app-text-secondary"} ${selected === row.start ? "ring-2 ring-white" : ""}`} />
+                  )}
                 </div>
               ))}
             </div>
           </div>
         </div>
         <div className="mt-2 flex gap-4 text-xs text-app-text-muted">
-          <span><b className="text-app-red">❙</b> Mouse</span><span><b>❙</b> Keyboard</span><span>▬ Wait</span>
+          <span className="flex items-center gap-2">
+            <span className="w-1.5 h-4 rounded-md bg-app-red" />
+            Mouse
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="w-1.5 h-4 rounded-md bg-app-text-muted" /> 
+            Keyboard
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="w-4 h-1.5 rounded-md bg-app-text-muted/50" />
+            Wait
+          </span>
         </div>
       </div>
     </Panel>

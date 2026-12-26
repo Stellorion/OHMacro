@@ -4,6 +4,7 @@ import { ActionIcon } from "./ActionIcon";
 import { Dropdown } from "./Dropdown";
 import { Copy, SlidersHorizontal, Trash2 } from "lucide-react";
 import { newActions } from "../lib/newActions";
+import { swapAction } from "../lib/swapAction";
 import { UnitInput } from "./UnitInput";
 import { Switch } from "./common/Switch";
 import { ToggleGroup, ToggleGroupItem } from "./common/ToggleGroup";
@@ -44,17 +45,7 @@ export function Inspector({ number, total, events, row, disabled, onSave }: Prop
   const patch = (changes: Partial<MacroEvent>, ids: number[]) =>
     onSave(events.map((e, i) => (ids.includes(i) ? { ...e, ...changes } : e)));
 
-  // swap the action for another one, keeping position, button and timing
-  const changeAction = (label: string) => {
-    const old = { x: kind.x, y: kind.y, button: kind.button };
-    const added = newActions[label]().map((e) => {
-      const next: any = { ...e.kind };
-      Object.entries(old).forEach(([k, v]) => { if (k in next && v !== undefined) next[k] = v; });
-      return { ...events[row.start], kind: next };
-    });
-    const rest = events.slice(row.start).filter((_, i) => !inRow(i + row.start));
-    onSave([...events.slice(0, row.start), ...added, ...rest]);
-  };
+  const changeAction = (label: string) => onSave(swapAction(events, row, label));
 
   const numberLine = (label: string, name: string) => name in kind && row.action !== "Mouse path" && (
     <label className={`${lineStyle} justify-between`}>{label}
@@ -66,9 +57,9 @@ export function Inspector({ number, total, events, row, disabled, onSave }: Prop
   return (
     <Panel title="Inspector" icon={<SlidersHorizontal />} subtitle={`Event ${number} of ${total}`} action={
       <div className="flex gap-2">
-        <Button variant="outline" size="sm" disabled={disabled}
+        <Button variant="outline" className="py-3.5" size="sm" disabled={disabled}
           onClick={() => onSave([...events.slice(0, after), ...row.indices.map((i) => events[i]), ...events.slice(after)])}><Copy /> Duplicate</Button>
-        <Button variant="destructive" size="sm" disabled={disabled}
+        <Button className="py-3.5 bg-app-surface text-app-red border border-app-red hover:text-app-text-primary" size="sm" disabled={disabled}
           onClick={() => onSave(events.filter((_, i) => !inRow(i)))}><Trash2 /> Delete</Button>
       </div>
     }>
@@ -92,7 +83,12 @@ export function Inspector({ number, total, events, row, disabled, onSave }: Prop
         </div>
       )}
       {numberLine("Scroll amount", "delta")}
-      {numberLine("Wait (ms)", "ms")}
+      {kind.type === "Wait" && (
+        <div className={`${lineStyle} justify-between`}>Wait time
+          <UnitInput label="Wait time" suffix="ms" min={0} disabled={disabled} value={kind.ms}
+            onChange={(ms) => patch({ delayMs: 0, kind: { type: "Wait", ms } }, [row.start])} />
+        </div>
+      )}
       {"button" in kind && (
         <div className={`${lineStyle} justify-between`}>Button
           <ToggleGroup variant="outline" disabled={disabled} value={[kind.button]}
@@ -106,11 +102,13 @@ export function Inspector({ number, total, events, row, disabled, onSave }: Prop
           <KeyInput value={row.details} disabled={disabled} onCommit={setKeys} />
         </label>
       )}
-      <div className={`${lineStyle} justify-between`}>
-        <div>Delay before<p className="text-xs text-app-text-muted">Time since the previous event</p></div>
-        <UnitInput label="Delay before" suffix="ms" min={0} disabled={disabled} value={events[row.start].delayMs}
-          onChange={(delayMs) => patch({ delayMs }, [row.start])} />
-      </div>
+      {kind.type !== "Wait" && (
+        <div className={`${lineStyle} justify-between`}>
+          <div>Delay before<p className="text-xs text-app-text-muted">Time since the previous event</p></div>
+          <UnitInput label="Delay before" suffix="ms" min={0} disabled={disabled} value={events[row.start].delayMs}
+            onChange={(delayMs) => patch({ delayMs }, [row.start])} />
+        </div>
+      )}
     </Panel>
   );
 }

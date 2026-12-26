@@ -7,7 +7,7 @@ export const lineStyle = "flex min-h-12 items-center gap-3 border-b px-4 py-2 te
 export function Panel({ icon, title, subtitle, action, children }: { icon?: ReactNode; title: ReactNode; subtitle?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <Card className="gap-0 py-0">
-      <CardHeader className="flex min-h-14 items-center gap-3 border-b px-4 py-2.5">
+      <CardHeader className="flex items-center gap-3 border-b px-4 pt-3 last:border-b-0">
         {icon && <span className="text-app-text-muted [&>svg]:size-4">{icon}</span>}
         <div className="flex-1">
           <CardTitle className="text-sm">{title}</CardTitle>
