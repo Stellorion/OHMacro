@@ -28,6 +28,7 @@ pub fn play(state: MacroState, app: AppHandle, options: Playback) {
 
         let mut buttons: Vec<MouseButton> = Vec::new();
         let mut pass = 0;
+        wait_for_modifiers(&state);
         let mut due = Instant::now();
 
         'passes: while options.repeat == 0 || pass < options.repeat {

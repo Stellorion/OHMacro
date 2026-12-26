@@ -1,9 +1,11 @@
 //! Turns our events into real mouse and keyboard input (Windows).
 use crate::macros::event::{EventKind, MouseButton};
+use crate::macros::state::MacroState;
+use std::{sync::atomic::Ordering, thread, time::Duration};
 use rdev::{Button, EventType, Key};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
-    INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, SendInput,
-    VK_DELETE, VK_DOWN, VK_END, VK_HOME, VK_INSERT, VK_LEFT, VK_NEXT, VK_PRIOR, VK_RIGHT, VK_UP,
+    GetAsyncKeyState, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, SendInput,
+    VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN, VK_SHIFT, VK_DELETE, VK_DOWN, VK_END, VK_HOME, VK_INSERT, VK_LEFT, VK_NEXT, VK_PRIOR, VK_RIGHT, VK_UP,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::SetCursorPos;
 
@@ -96,3 +98,15 @@ pub fn move_cursor(x: i32, y: i32) {
     }
 }
 
+
+/// The play hotkey is usually still held when playback begins, so "t" would
+/// arrive as Ctrl+T. Wait until Ctrl, Shift, Alt and Win are let go.
+pub fn wait_for_modifiers(state: &MacroState) {
+    let is_down = |key: u16| unsafe { GetAsyncKeyState(key as i32) } < 0;
+    while state.is_playing.load(Ordering::SeqCst)
+        && [VK_CONTROL, VK_SHIFT, VK_MENU, VK_LWIN, VK_RWIN].into_iter().any(is_down)
+    {
+        thread::sleep(Duration::from_millis(10));
+    }
+    thread::sleep(Duration::from_millis(50)); // let the other program see the release
+}
