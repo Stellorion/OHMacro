@@ -74,7 +74,7 @@ export function Inspector({ number, total, events, row, disabled, onSave }: Prop
     }>
       <label className={`${lineStyle} justify-between`}>Action
         <Dropdown label="Action" value={row.action} disabled={disabled || row.action === "Mouse path"}
-          options={[...new Set([row.action, ...Object.keys(newActions)])]}
+          options={[...new Set([...Object.keys(newActions), row.action])]}
           icon={(action) => <ActionIcon action={action} />} onChange={changeAction} />
       </label>
       <label className={`${lineStyle} justify-between`}>Enabled
