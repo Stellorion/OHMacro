@@ -3,7 +3,7 @@ import { MacroEvent } from "../types/macro-events";
 import { keyName } from "./keys";
 
 // `indices` are the raw events in this row. They may not be next to each other.
-export interface Row { start: number; indices: number[]; action: string; details: string }
+export interface Row { start: number; indices: number[]; action: string; details: string; heldMs?: number }
 
 function single({ kind: k }: MacroEvent): [string, string] {
   switch (k.type) {
@@ -24,7 +24,7 @@ function combo(events: MacroEvent[], start: number) {
   const names: string[] = [];
   for (let i = start; i < events.length; i++) {
     const k = events[i].kind;
-    if (k.type === "KeyDown") { held.add(k.key); names.push(k.key); }
+    if (k.type === "KeyDown") { if (!held.has(k.key)) names.push(k.key); held.add(k.key); } // skip repeats
     else if (k.type !== "KeyUp" || !held.delete(k.key)) return null;
     if (!held.size) {
       const isShortcut = names.length > 1 && isModifier(names[0]) && names.filter((n) => !isModifier(n)).length <= 1;
@@ -57,7 +57,13 @@ export function groupEvents(events: MacroEvent[]): Row[] {
       // find this key's own release, even if other keys were typed in between
       const up = events.findIndex((e, j) => j > i && !used.has(j) && e.kind.type === "KeyUp" && e.kind.key === a.key);
       if (shortcut) row = { start: i, action: "Key press", ...shortcut };
-      else if (up > i) row = { start: i, indices: [i, up], action: "Key press", details: keyName(a.key) };
+      else if (up > i) {
+        // the press, its auto-repeats and the release form one row
+        const between = events.slice(i + 1, up + 1);
+        const repeats = between.flatMap((e, n) => (e.kind.type === "KeyDown" && e.kind.key === a.key ? [i + 1 + n] : []));
+        const heldMs = between.reduce((total, e) => total + e.delayMs, 0);
+        row = { start: i, indices: [i, ...repeats, up], action: "Key press", details: keyName(a.key), heldMs };
+      }
     } else if (a.type === "ButtonDown" && b?.type === "ButtonUp" && a.button === b.button && a.x === b.x && a.y === b.y) {
       row = { start: i, indices: [i, i + 1], action: "Mouse click", details: `${a.button} at ${a.x}, ${a.y}` };
     }

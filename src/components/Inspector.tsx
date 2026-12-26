@@ -32,6 +32,11 @@ export function Inspector({ number, total, events, row, disabled, onSave }: Prop
       ...keys.map((key) => ({ type: "KeyDown" as const, key })),
       ...[...keys].reverse().map((key) => ({ type: "KeyUp" as const, key })),
     ];
+    // one key, possibly held with repeats: rename it and keep the timing
+    const names = new Set(row.indices.map((i) => (events[i].kind as { key: string }).key));
+    if (keys.length === 1 && names.size === 1) {
+      return onSave(events.map((e, i) => (inRow(i) ? { ...e, kind: { ...e.kind, key: keys[0] } as MacroEvent["kind"] } : e)));
+    }
     if (kinds.length === row.indices.length) {
       // same size: change the keys in place and keep the timing
       return onSave(events.map((e, i) => (inRow(i) ? { ...e, kind: kinds[row.indices.indexOf(i)] } : e)));
@@ -57,9 +62,9 @@ export function Inspector({ number, total, events, row, disabled, onSave }: Prop
   return (
     <Panel title="Inspector" icon={<SlidersHorizontal />} subtitle={`Event ${number} of ${total}`} action={
       <div className="flex gap-2">
-        <Button variant="outline" className="py-3.5" size="sm" disabled={disabled}
+        <Button variant="outline" size="sm" disabled={disabled}
           onClick={() => onSave([...events.slice(0, after), ...row.indices.map((i) => events[i]), ...events.slice(after)])}><Copy /> Duplicate</Button>
-        <Button className="py-3.5 bg-app-surface text-app-red border border-app-red hover:text-app-text-primary" size="sm" disabled={disabled}
+        <Button variant="destructive" size="sm" disabled={disabled}
           onClick={() => onSave(events.filter((_, i) => !inRow(i)))}><Trash2 /> Delete</Button>
       </div>
     }>

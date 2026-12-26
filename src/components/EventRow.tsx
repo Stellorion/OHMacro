@@ -45,7 +45,8 @@ export function EventRow(p: Props) {
         {p.row.action}
         {isGroup && (p.isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />)}
       </button>
-      <span className="flex-1 truncate font-mono text-xs text-app-text-muted">{p.row.details}</span>
+      <span className="flex-1 truncate font-mono text-xs text-app-text-muted">{p.row.details}{(p.row.heldMs ?? 0) >= 300 && `, held ${(p.row.heldMs! / 1000).toFixed(2)} s`}
+      </span>
       <UnitInput label="Delay" suffix="ms" min={0} disabled={p.disabled} value={p.events[0].kind.type === "Wait" ? p.events[0].kind.ms : p.events[0].delayMs} onChange={p.onDelay} />
     </div>
   );
