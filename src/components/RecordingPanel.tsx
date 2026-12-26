@@ -1,9 +1,12 @@
 import { Circle } from "lucide-react";
 // What gets captured while recording.
-import { NativeSelect, NativeSelectOption } from "./common/NativeSelect";
+import { Dropdown } from "./Dropdown";
 import { Switch } from "./common/Switch";
 import { Panel, lineStyle } from "./common/Panel";
 import { PanelProps } from "./SettingsPanels";
+
+const FULL = "Full path";
+const STOPS = "Start and stops only";
 
 const TOGGLES = [
   ["capture_clicks", "Mouse clicks and scroll"],
@@ -21,11 +24,9 @@ export function RecordingPanel({ settings, update, disabled }: PanelProps) {
         </label>
       ))}
       <label className={row}>Movement detail
-        <NativeSelect disabled={disabled || !settings.capture_moves} value={settings.stops_only ? "stops" : "full"}
-          onChange={(e) => update({ stops_only: e.target.value === "stops" })}>
-          <NativeSelectOption value="full">Full path</NativeSelectOption>
-          <NativeSelectOption value="stops">Start and stops only</NativeSelectOption>
-        </NativeSelect>
+        <Dropdown label="Movement detail" disabled={disabled || !settings.capture_moves}
+          value={settings.stops_only ? STOPS : FULL} options={[FULL, STOPS]}
+          onChange={(choice) => update({ stops_only: choice === STOPS })} />
       </label>
     </Panel>
   );

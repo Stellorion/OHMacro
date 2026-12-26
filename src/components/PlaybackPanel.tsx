@@ -1,8 +1,7 @@
-// Repeat mode, loop delay and speed.
+// Repeat mode and loop delay.
 import { Repeat } from "lucide-react";
 import { Playback } from "../types/macro-events";
 import { UnitInput } from "./UnitInput";
-import { NativeSelect, NativeSelectOption } from "./common/NativeSelect";
 import { ToggleGroup, ToggleGroupItem } from "./common/ToggleGroup";
 import { Panel, lineStyle } from "./common/Panel";
 import { PanelProps } from "./SettingsPanels";
@@ -30,11 +29,6 @@ export function PlaybackPanel({ settings, update: save }: PanelProps) {
         <UnitInput label="Delay between loops" suffix="ms" min={0} disabled={mode === "Once"}
           value={playback.gapMs} onChange={(gapMs) => update({ gapMs })} />
       </div>
-      <label className={row}>Speed
-        <NativeSelect value={playback.speed} onChange={(e) => update({ speed: +e.target.value })}>
-          {[0.5, 1, 1.5, 2, 4].map((s) => <NativeSelectOption key={s} value={s}>{s}×</NativeSelectOption>)}
-        </NativeSelect>
-      </label>
     </Panel>
   );
 }

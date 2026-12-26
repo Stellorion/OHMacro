@@ -1,6 +1,7 @@
 // Edits the selected action.
 import { Button } from "./common/Button";
-import { NativeSelect, NativeSelectOption } from "./common/NativeSelect";
+import { ActionIcon } from "./ActionIcon";
+import { Dropdown } from "./Dropdown";
 import { Copy, SlidersHorizontal, Trash2 } from "lucide-react";
 import { newActions } from "../lib/newActions";
 import { UnitInput } from "./UnitInput";
@@ -72,9 +73,9 @@ export function Inspector({ number, total, events, row, disabled, onSave }: Prop
       </div>
     }>
       <label className={`${lineStyle} justify-between`}>Action
-        <NativeSelect disabled={disabled || row.action === "Mouse path"} value={row.action} onChange={(e) => changeAction(e.target.value)}>
-          {[...new Set([row.action, ...Object.keys(newActions)])].map((a) => <NativeSelectOption key={a}>{a}</NativeSelectOption>)}
-        </NativeSelect>
+        <Dropdown label="Action" value={row.action} disabled={disabled || row.action === "Mouse path"}
+          options={[...new Set([row.action, ...Object.keys(newActions)])]}
+          icon={(action) => <ActionIcon action={action} />} onChange={changeAction} />
       </label>
       <label className={`${lineStyle} justify-between`}>Enabled
         <Switch disabled={disabled} checked={row.indices.every((i) => events[i].enabled)}

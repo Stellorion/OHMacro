@@ -27,8 +27,6 @@ pub fn play(state: MacroState, app: AppHandle, options: Playback) {
         let mut held: HashSet<Key> = HashSet::new();
 
         let mut buttons: Vec<MouseButton> = Vec::new();
-        let speed = options.speed.clamp(0.1, 10.0);
-        let scaled = |ms: u64| (ms as f64 / speed) as u64;
         let mut pass = 0;
         let mut due = Instant::now();
 
@@ -45,12 +43,12 @@ pub fn play(state: MacroState, app: AppHandle, options: Playback) {
                 continue;
             }
 
-            if !wait(&state, &mut due, scaled(event.delay_ms)) {
+            if !wait(&state, &mut due, event.delay_ms) {
                 break 'passes;
             }
 
             if let EventKind::Wait { ms } = event.kind {
-                wait(&state, &mut due, scaled(ms));
+                wait(&state, &mut due, ms);
                 continue;
             }
 

@@ -6,13 +6,12 @@ use serde::{Deserialize, Serialize};
 #[serde(default, rename_all = "camelCase")]
 pub struct Playback {
     pub repeat: u32, // 0 = loop until stopped
-    pub speed: f64,
     pub gap_ms: u64,
 }
 
 impl Default for Playback {
     fn default() -> Self {
-        Self { repeat: 1, speed: 1.0, gap_ms: 250 }
+        Self { repeat: 1, gap_ms: 250 }
     }
 }
 

@@ -19,7 +19,6 @@ export interface MacroEvent {
 
 export interface Playback {
   repeat: number; // 0 = loop
-  speed: number;
   gapMs: number;
 }
 

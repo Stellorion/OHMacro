@@ -83,7 +83,7 @@ body {
 }
 body { font-family: "Segoe UI", system-ui, sans-serif; }
 [data-slot="card-title"] { text-transform: uppercase; font-weight: 700; }
-[data-slot="input"], [data-slot="input-group"], [data-slot="native-select"] {
+[data-slot="input"], [data-slot="input-group"], [data-slot="select-trigger"] {
   background-color: var(--color-app-input);
   border-color: var(--color-app-border);
 }
@@ -104,3 +104,12 @@ input[type="number"] { font-family: "Cascadia Mono", Consolas, monospace; font-w
   font-weight: 700;
 }
 [data-slot="toggle-group-item"][data-pressed] { background: var(--color-app-red); color: white; }
+
+/* number boxes without the up/down arrows */
+input[type="number"] { appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+/* dropdown list, with a red tick on the chosen item */
+[data-slot="select-content"] { background: var(--color-app-surface); border: 1px solid var(--color-app-border); }
+[data-slot="select-item"] > span.absolute svg { color: var(--color-app-red); }
