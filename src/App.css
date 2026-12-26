@@ -69,3 +69,38 @@ body {
 * {
   border-color: var(--color-app-border);
 }
+
+/* Look shared with the autoclicker: near-black fields, red selected buttons */
+:root.dark {
+  --color-app-bg: #121214;
+  --color-app-surface: #1b1b1d;
+  --color-app-surface-hover: #262629;
+  --color-app-border: #2d2d30;
+  --color-app-input: #0f0f11;
+  --color-app-text-primary: #ececee;
+  --color-app-text-muted: #94949c;
+  --color-app-red: #ef3b42;
+}
+body { font-family: "Segoe UI", system-ui, sans-serif; }
+[data-slot="card-title"] { text-transform: uppercase; font-weight: 700; }
+[data-slot="input"], [data-slot="input-group"], [data-slot="native-select"] {
+  background-color: var(--color-app-input);
+  border-color: var(--color-app-border);
+}
+input[type="number"] { font-family: "Cascadia Mono", Consolas, monospace; font-weight: 700; }
+[data-slot="toggle-group"] {
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-app-border);
+  border-radius: 10px;
+  background: var(--color-app-input);
+}
+[data-slot="toggle-group-item"] {
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-app-text-muted);
+  font-weight: 700;
+}
+[data-slot="toggle-group-item"][data-pressed] { background: var(--color-app-red); color: white; }

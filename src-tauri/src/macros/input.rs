@@ -31,7 +31,7 @@ pub fn to_rdev_events(kind: &EventKind) -> Vec<EventType> {
             EventType::ButtonPress(to_rdev_button(*button)),
             EventType::ButtonRelease(to_rdev_button(*button)),
         ],
-        EventKind::Scroll { delta } => vec![EventType::Wheel {
+        EventKind::Scroll { delta, .. } => vec![EventType::Wheel {
             delta_x: (0),
             delta_y: (*delta as i64),
         }],
@@ -85,6 +85,7 @@ pub fn target_position(kind: &EventKind) -> Option<(i32, i32)> {
         EventKind::ButtonDown { x, y, .. } => Some((*x, *y)),
         EventKind::ButtonUp { x, y, .. } => Some((*x, *y)),
         EventKind::MouseClick { x, y, .. } => Some((*x, *y)),
+        EventKind::Scroll { x, y, .. } => x.zip(*y),
         _ => None,
     }
 }

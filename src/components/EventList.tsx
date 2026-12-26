@@ -1,6 +1,6 @@
 // The list of actions, with buttons to insert new ones.
 import { Button } from "./common/Button";
-import { ListVideo, Plus, Trash2 } from "lucide-react";
+import { ListVideo, Plus, Trash2, Undo2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { groupEvents, Row } from "../lib/group";
 import { newActions } from "../lib/newActions";
@@ -14,10 +14,10 @@ export type Selection = { start: number; raw: boolean }; // raw: a sub event
 type Props = {
   events: MacroEvent[]; rows: Row[]; selected: Selection; disabled: boolean;
   jump: { start: number } | null; // set when a timeline mark is clicked
-  onSelect: (selection: Selection) => void; onSave: (events: MacroEvent[]) => void;
+  onSelect: (selection: Selection) => void; onSave: (events: MacroEvent[]) => void; onUndo: () => void; canUndo: boolean;
 };
 
-export function EventList({ events, rows, selected, jump, disabled, onSelect, onSave }: Props) {
+export function EventList({ events, rows, selected, jump, disabled, onSelect, onSave, onUndo, canUndo }: Props) {
   const [openRows, setOpenRows] = useState<number[]>([]);
 
   // scroll only the list (never the page) to the event picked on the timeline
@@ -53,7 +53,10 @@ export function EventList({ events, rows, selected, jump, disabled, onSelect, on
 
   return (
     <Panel title="Events" subtitle="Select a row to inspect it" icon={<ListVideo />}
-      action={<Button variant="ghost" size="sm" disabled={disabled || !events.length} onClick={() => onSave([])}><Trash2 /> Clear all</Button>}>
+      action={<div className="flex gap-2">
+        <Button variant="ghost" size="sm" disabled={disabled || !canUndo} onClick={onUndo} title="Ctrl+Z"><Undo2 /> Undo</Button>
+        <Button variant="ghost" size="sm" disabled={disabled || !events.length} onClick={() => onSave([])}><Trash2 /> Clear all</Button>
+      </div>}>
       <div className={`${lineStyle} flex-wrap`}>
         <span className="flex items-center gap-1 text-app-text-muted"><Plus size={14} /> Insert</span>
         {Object.entries(newActions).map(([label, make]) => (

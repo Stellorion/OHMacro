@@ -1,6 +1,7 @@
 //! Adds one captured event to the macro, following the recording options.
 use crate::macros::event::{EventKind, MacroEvent};
 use crate::macros::state::MacroState;
+use crate::macros::wobble;
 
 /// A mouse that rests this long (ms) counts as stopped.
 const STOP_MS: u64 = 200;
@@ -8,7 +9,7 @@ const STOP_MS: u64 = 200;
 const FLAT_MS: u64 = 80;
 
 /// Returns false if the options say to ignore this kind of event.
-pub fn add(state: &MacroState, kind: EventKind, delay_ms: u64) -> bool {
+pub fn add(state: &MacroState, mut kind: EventKind, delay_ms: u64) -> bool {
     let options = state.settings.lock().unwrap();
     let wanted = match kind {
         EventKind::MouseMove { .. } => options.capture_moves,
@@ -40,6 +41,7 @@ pub fn add(state: &MacroState, kind: EventKind, delay_ms: u64) -> bool {
         (false, true) => 0,
         (false, false) => FLAT_MS,
     };
+    let delay_ms = wobble::snap(&mut events, &mut kind, delay_ms);
     events.push(MacroEvent { enabled: true, delay_ms, kind });
     true
 }

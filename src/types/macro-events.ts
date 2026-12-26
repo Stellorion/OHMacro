@@ -8,7 +8,7 @@ export type EventKind =
   | { type: "MouseClick"; button: MouseButton; x: number; y: number }
   | { type: "ButtonDown"; button: MouseButton; x: number; y: number }
   | { type: "ButtonUp"; button: MouseButton; x: number; y: number }
-  | { type: "Scroll"; delta: number }
+  | { type: "Scroll"; delta: number; x?: number; y?: number }
   | { type: "Wait"; ms: number };
 
 export interface MacroEvent {

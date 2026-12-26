@@ -10,6 +10,7 @@ mod tray;
 use crate::app_state::AppState;
 use commands::registry::all_commands;
 use tauri::{Manager, WindowEvent};
+use tauri_plugin_window_state::StateFlags;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -17,6 +18,13 @@ pub fn run() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        // remembers the main window's size and position between launches
+        .plugin(
+            tauri_plugin_window_state::Builder::new()
+                .with_state_flags(StateFlags::SIZE | StateFlags::POSITION | StateFlags::MAXIMIZED)
+                .with_denylist(&["indicator"])
+                .build(),
+        )
         .manage(AppState::default())
         .setup(|app| {
             let state = app.state::<AppState>();

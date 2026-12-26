@@ -1,39 +1,54 @@
-// Status, Record and Play buttons, and the replace question.
+// Status, profile name, Record and Play, and the replace question.
+import { Circle, Play, Square } from "lucide-react";
+import { prettyHotkey } from "../lib/keys";
 import { Button } from "./common/Button";
 import { Input } from "./common/Input";
-import { prettyHotkey } from "../lib/keys";
-import { Circle, Play, Square } from "lucide-react";
 import { Panel, lineStyle } from "./common/Panel";
 
 type Props = {
-  isPlaying: boolean; isRecording: boolean; isAsking: boolean; recordKey?: string; name?: string; onRename: (name: string) => void; playKey?: string;
+  isPlaying: boolean; isRecording: boolean; isAsking: boolean;
+  recordKey?: string; playKey?: string; name?: string; onRename: (name: string) => void;
   onPlay: () => void; onRecord: () => void; onKeep: () => void; onReplace: () => void;
 };
 
+const hint = (hotkey?: string) => (
+  <span className="text-xs font-normal text-app-text-muted">
+    or press <kbd className="rounded-md border bg-app-input px-1.5 py-0.5 font-mono">{prettyHotkey(hotkey)}</kbd>
+  </span>
+);
+
 export function TopBar(p: Props) {
+  const big = "h-11 w-36 gap-2 text-sm font-bold";
   return (
-    <Panel title={
-        <>
-          <span className="flex items-center gap-2 text-xs text-app-text-muted">
+    <Panel
+      title={
+        <div className="normal-case">
+          <span className="flex items-center gap-2 text-xs font-normal text-app-text-muted">
             <span className={`size-2 rounded-full ${p.isRecording || p.isPlaying ? "bg-app-red" : "bg-green-500"}`} />
             {p.isRecording ? "Recording" : p.isPlaying ? "Playing" : "Ready"}
           </span>
           {/* key: show the new name after an import or export */}
-          <Input key={p.name} aria-label="Profile name" className="mt-1 w-64" defaultValue={p.name}
+          <Input key={p.name} aria-label="Profile name" className="mt-2 h-10 w-72 text-xl font-bold md:text-xl" defaultValue={p.name}
             onBlur={(e) => e.target.value.trim() && e.target.value !== p.name && p.onRename(e.target.value.trim())}
             onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} />
-        </>
+        </div>
       }
       action={
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={p.onRecord} disabled={p.isPlaying}>
-            {p.isRecording ? <Square size={16} /> : <Circle size={16} className="fill-app-red text-app-red" />}
-            {p.isRecording ? "Stop" : "Record"} <kbd>{prettyHotkey(p.recordKey)}</kbd>
-          </Button>
-          <Button variant="outline" onClick={p.onPlay} disabled={p.isRecording}>
-            {p.isPlaying ? <Square size={16} /> : <Play size={16} />}
-            {p.isPlaying ? "Stop" : "Play"} <kbd>{prettyHotkey(p.playKey)}</kbd>
-          </Button>
+        <div className="flex gap-3">
+          <div className="flex flex-col items-center gap-1.5">
+            <Button variant="outline" className={big} onClick={p.onRecord} disabled={p.isPlaying}>
+              {p.isRecording ? <Square /> : <Circle className="fill-app-red text-app-red" />}
+              {p.isRecording ? "Stop" : "Record"}
+            </Button>
+            {hint(p.recordKey)}
+          </div>
+          <div className="flex flex-col items-center gap-1.5">
+            <Button className={`${big} text-white`} onClick={p.onPlay} disabled={p.isRecording}>
+              {p.isPlaying ? <Square className="fill-current" /> : <Play className="fill-current" />}
+              {p.isPlaying ? "Stop" : "Play"}
+            </Button>
+            {hint(p.playKey)}
+          </div>
         </div>
       }>
       {p.isAsking && (

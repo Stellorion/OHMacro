@@ -23,7 +23,7 @@ pub async fn export_profile(app: tauri::AppHandle, state: tauri::State<'_, AppSt
     let mut profile = serde_json::to_value(&*state.settings.lock().unwrap()).map_err(|e| e.to_string())?;
     profile["events"] = serde_json::to_value(service::macro_events(&state)).map_err(|e| e.to_string())?;
     std::fs::write(&path, profile.to_string()).map_err(|e| e.to_string())?;
-    Ok("Profile exported".to_string())
+    Ok("Profile exported.".to_string())
 }
 
 /// Asks for a profile file and applies its settings and events.
@@ -71,5 +71,5 @@ pub async fn import_profile(app: tauri::AppHandle, state: tauri::State<'_, AppSt
         service::save(&app, &state);
         let _ = app.emit("macro-changed", ());
     }
-    Ok("Profile imported".to_string())
+    Ok("Profile imported.".to_string())
 }

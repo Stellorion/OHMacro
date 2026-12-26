@@ -86,7 +86,7 @@ pub fn start(state: MacroState) {
                 }
                 EventType::Wheel { delta_y, .. } => i32::try_from(delta_y)
                     .ok()
-                    .map(|delta| EventKind::Scroll { delta }),
+                    .map(|delta| EventKind::Scroll { delta, x: Some(last_pos.0), y: Some(last_pos.1) }),
             };
             let Some(kind) = kind else { return };
 

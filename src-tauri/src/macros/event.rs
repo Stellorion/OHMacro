@@ -18,7 +18,13 @@ pub enum EventKind {
     MouseClick { button: MouseButton, x: i32, y: i32 },
     ButtonDown { button: MouseButton, x: i32, y: i32 },
     ButtonUp { button: MouseButton, x: i32, y: i32 },
-    Scroll { delta: i32 }, // negative = down, positive = up
+    Scroll {
+        delta: i32, // negative = down, positive = up
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        x: Option<i32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        y: Option<i32>,
+    },
     KeyDown { key: Key },
     KeyUp { key: Key },
     Wait { ms: u64 },

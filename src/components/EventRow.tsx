@@ -28,7 +28,7 @@ export function EventRow(p: Props) {
         const onControl = (e.target as Element).closest("input, [role=switch]");
         if (isGroup && !onControl) p.onToggleOpen?.();
       }}
-      className={`${lineStyle} cursor-pointer select-none border-l-2 ${p.isSelected ? "border-l-app-red bg-app-surface-hover" : "border-l-transparent"}`}>
+      className={`${lineStyle} cursor-pointer select-none font-normal border-l-2 ${p.isSelected ? "border-l-app-red bg-app-surface-hover" : "border-l-transparent"}`}>
       <span className="w-8 text-right tabular-nums text-app-text-muted">{p.number}</span>
       <span className="w-10">
         <Switch aria-label="Enabled" disabled={p.disabled}

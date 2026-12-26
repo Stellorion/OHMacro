@@ -2,7 +2,7 @@
 import { ReactNode } from "react";
 import { Card, CardDescription, CardHeader, CardTitle } from "./Card";
 
-export const lineStyle = "flex min-h-12 items-center gap-3 border-b px-4 py-2 text-sm last:border-b-0";
+export const lineStyle = "flex min-h-12 items-center gap-3 border-b px-4 py-2 text-sm font-semibold last:border-b-0";
 
 export function Panel({ icon, title, subtitle, action, children }: { icon?: ReactNode; title: ReactNode; subtitle?: string; action?: ReactNode; children: ReactNode }) {
   return (

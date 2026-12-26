@@ -26,6 +26,9 @@ export default function App() {
   const inspected = selected.raw && macroEvents[selected.start]
     ? { ...groupEvents([macroEvents[selected.start]])[0], start: selected.start, indices: [selected.start] }
     : rows.find((r) => r.start === selected.start);
+  // earlier versions of the macro, newest last
+  const [history, setHistory] = useState<MacroEvent[][]>([]);
+  useEffect(() => { if (isRecording) setHistory([]); }, [isRecording]);
   const isBusy = isPlaying || isRecording;
 
   useEffect(() => {
@@ -34,6 +37,7 @@ export default function App() {
     // an imported profile brought a different macro
     const unlistenImport = listen("macro-changed", () => {
       setSelected({ start: -1, raw: false });
+      setHistory([]);
       loadMacroEvents();
     });
     return () => {
@@ -43,10 +47,30 @@ export default function App() {
   }, []);
 
   // show the edit immediately, then save it in the backend
-  const save = (events: MacroEvent[]) => {
+  const apply = (events: MacroEvent[]) => {
     setMacroEvents(events);
     MacroService.setEvents(events);
   };
+
+  const save = (events: MacroEvent[]) => {
+    setHistory((old) => [...old.slice(-19), macroEvents]); // keep the last 20
+    apply(events);
+  };
+  const undo = () => {
+    const previous = history[history.length - 1];
+    if (!previous || isBusy) return;
+    setHistory(history.slice(0, -1));
+    apply(previous);
+  };
+  // Ctrl+Z, except while typing in a box (that has its own undo)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as Element).closest("input, textarea");
+      if (e.ctrlKey && e.key.toLowerCase() === "z" && !typing) undo();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   const replace = async () => {
     setIsAsking(false);
@@ -65,7 +89,8 @@ export default function App() {
         <div className="space-y-4">
           <Timeline events={macroEvents} rows={rows} selected={selected.start}
             onSelect={(start) => { setSelected({ start, raw: false }); setJump({ start }); }} />
-          <EventList events={macroEvents} rows={rows} selected={selected} jump={jump} disabled={isBusy} onSelect={setSelected} onSave={save} />
+          <EventList events={macroEvents} rows={rows} selected={selected} jump={jump} disabled={isBusy} onSelect={setSelected} onSave={save}
+            onUndo={undo} canUndo={history.length > 0} />
         </div>
         <div className="space-y-4">
           <Inspector number={rows.findIndex((r) => r.indices.includes(selected.start)) + 1} total={rows.length} events={macroEvents} row={inspected} disabled={isBusy} onSave={save} />
