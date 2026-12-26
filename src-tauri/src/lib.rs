@@ -15,6 +15,13 @@ use tauri_plugin_window_state::StateFlags;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.show();
+                let _ = window.unminimize();
+                let _ = window.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
@@ -48,7 +55,13 @@ pub fn run() {
                 if window.label() != "main" {
                     return;
                 }
-                if window.state::<AppState>().settings.lock().unwrap().keep_in_tray {
+                if window
+                    .state::<AppState>()
+                    .settings
+                    .lock()
+                    .unwrap()
+                    .keep_in_tray
+                {
                     api.prevent_close();
                     let _ = window.hide();
                 } else {
