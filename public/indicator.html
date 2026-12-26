@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- The badge that flashes next to the mouse when playback starts or ends. -->
+<!-- The badge that flashes next to the mouse when recording or playback starts or ends. -->
 <html>
   <body style="margin: 0; background: transparent; overflow: hidden; user-select: none">
     <div id="badge" style="display: inline-block; padding: 5px 9px; border-radius: 9px; opacity: 0;
@@ -7,11 +7,11 @@
     <script>
       let fadeTimer;
       // called from indicator.rs
-      function flash(enabled) {
+      function flash(text, color) {
         const badge = document.getElementById("badge");
         clearTimeout(fadeTimer);
-        badge.textContent = enabled ? "OHM ENABLED" : "OHM DISABLED";
-        badge.style.background = enabled ? "#0f4d37" : "#6b1d1d";
+        badge.textContent = text;
+        badge.style.background = color;
         badge.style.transition = "none"; // appear at once
         badge.style.opacity = "1";
         fadeTimer = setTimeout(() => {
