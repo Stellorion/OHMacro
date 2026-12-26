@@ -31,7 +31,8 @@ pub fn toggle_record(app: &AppHandle, state: &AppState, from_ui: bool) -> bool {
         save(app, state);
         return false;
     }
-    if !flags.macro_events.lock().unwrap().is_empty() {
+    let has_macro = !flags.macro_events.lock().unwrap().is_empty();
+    if has_macro && state.settings.lock().unwrap().ask_before_replace {
         if let Some(window) = app.get_webview_window("main") {
             let _ = window.show();
             let _ = window.unminimize();
@@ -40,6 +41,7 @@ pub fn toggle_record(app: &AppHandle, state: &AppState, from_ui: bool) -> bool {
         let _ = app.emit("confirm-replace", ());
         return false;
     }
+    flags.macro_events.lock().unwrap().clear();
     flags.is_recording.store(true, Ordering::SeqCst);
     true
 }

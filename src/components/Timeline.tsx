@@ -73,10 +73,12 @@ export function Timeline({ events, rows, selected, onSelect }: Props) {
               {ticks.map((x) => <span key={x} className="absolute" style={{ left: x }}>{(convert(x, 1) / 1000).toFixed(2)}s</span>)}
             </div>
             <div className="relative h-14 rounded-md border bg-app-bg">
+              {ticks.slice(1).map((x) => <span key={x} className="absolute inset-y-0 w-px bg-app-border" style={{ left: x }} />)}
               {marks.map(({ row, x }) => (
                 <div key={row.start}>
                   {row.action === "Wait" && events[row.start].kind.type === "Wait" && (
-                    <span className="absolute top-8 h-3 rounded-full bg-app-text-muted/30"
+                    <button aria-label="Select wait" onClick={() => onSelect(row.start)}
+                      className={`absolute top-8 h-3 rounded-full bg-app-text-muted/30 ${selected === row.start ? "ring-2 ring-white" : ""}`}
                       style={{ left: x, width: convert(startTimes[row.start] + (events[row.start].kind as { ms: number }).ms, 0) - x }} />
                   )}
                   <button onClick={() => onSelect(row.start)} style={{ left: x }}

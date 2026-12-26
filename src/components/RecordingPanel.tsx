@@ -9,7 +9,6 @@ const TOGGLES = [
   ["capture_clicks", "Mouse clicks and scroll"],
   ["capture_moves", "Mouse movement"],
   ["capture_keys", "Keyboard input"],
-  ["real_delays", "Capture real delays (otherwise 80 ms)"],
 ] as const;
 
 export function RecordingPanel({ settings, update, disabled }: PanelProps) {

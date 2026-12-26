@@ -26,7 +26,7 @@ pub struct Settings {
     pub capture_clicks: bool,
     pub capture_moves: bool,
     pub capture_keys: bool,
-    pub real_delays: bool,
+    pub ask_before_replace: bool,
     pub keep_in_tray: bool,
     pub profile_name: String, // title shown at the top // record only where the mouse stops
 }
@@ -41,7 +41,7 @@ impl Default for Settings {
             capture_clicks: true,
             capture_moves: true,
             capture_keys: true,
-            real_delays: true,
+            ask_before_replace: true,
             keep_in_tray: true,
             profile_name: String::from("Untitled macro"),
         }

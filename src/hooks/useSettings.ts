@@ -21,14 +21,17 @@ export function useSettings() {
   };
 
   // run an import or export, show its result, then reload the settings
-  const runProfile = async (action: () => Promise<string>) => {
+  const [busy, setBusy] = useState<"import" | "export" | null>(null);
+  const runProfile = async (name: "import" | "export", action: () => Promise<string>) => {
+    setBusy(name); // locks both buttons until the dialog is finished
     try {
       setMessage(await action());
     } catch (error) {
       setMessage(String(error));
     }
     setSettings(await MacroService.getSettings());
+    setBusy(null);
   };
 
-  return { settings, update, message, runProfile };
+  return { settings, update, message, busy, runProfile };
 }

@@ -1,5 +1,5 @@
 // One line of the event list. Double-click a group to open or close it.
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, GripVertical } from "lucide-react";
 import { Row } from "../lib/group";
 import { MacroEvent } from "../types/macro-events";
 import { ActionIcon } from "./ActionIcon";
@@ -16,6 +16,8 @@ type Props = {
   disabled: boolean;
   onSelect: () => void;
   onToggleOpen?: () => void;
+  onDragStart?: () => void; // only whole rows can be dragged
+  dropStyle?: string; // red line showing where the dragged row lands
   onEnable: (enabled: boolean) => void;
   onDelay: (delayMs: number) => void;
 };
@@ -28,7 +30,11 @@ export function EventRow(p: Props) {
         const onControl = (e.target as Element).closest("input, [role=switch]");
         if (isGroup && !onControl) p.onToggleOpen?.();
       }}
-      className={`${lineStyle} cursor-pointer select-none font-normal border-l-2 ${p.isSelected ? "border-l-app-red bg-app-surface-hover" : "border-l-transparent"}`}>
+      className={`${lineStyle} cursor-pointer select-none font-normal ${p.dropStyle ?? ""} border-l-2 ${p.isSelected ? "border-l-app-red bg-app-surface-hover" : "border-l-transparent"}`}>
+      <span className="w-4 touch-none cursor-grab text-app-text-muted"
+        onPointerDown={(e) => { if (p.onDragStart && !p.disabled) { e.preventDefault(); p.onDragStart(); } }}>
+        {p.onDragStart && <GripVertical size={14} />}
+      </span>
       <span className="w-8 text-right tabular-nums text-app-text-muted">{p.number}</span>
       <span className="w-10">
         <Switch aria-label="Enabled" disabled={p.disabled}

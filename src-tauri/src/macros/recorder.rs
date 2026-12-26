@@ -5,8 +5,6 @@ use crate::macros::wobble;
 
 /// A mouse that rests this long (ms) counts as stopped.
 const STOP_MS: u64 = 200;
-/// Delay used when "capture real delays" is off.
-const FLAT_MS: u64 = 80;
 
 /// Returns false if the options say to ignore this kind of event.
 pub fn add(state: &MacroState, mut kind: EventKind, delay_ms: u64) -> bool {
@@ -31,16 +29,9 @@ pub fn add(state: &MacroState, mut kind: EventKind, delay_ms: u64) -> bool {
     if options.stops_only && still_moving {
         let last = events.last_mut().unwrap();
         last.kind = kind;
-        if options.real_delays {
-            last.delay_ms += delay_ms; // keep the total travel time
-        }
+        last.delay_ms += delay_ms; // keep the total travel time
         return true;
     }
-    let delay_ms = match (options.real_delays, events.is_empty()) {
-        (true, _) => delay_ms,
-        (false, true) => 0,
-        (false, false) => FLAT_MS,
-    };
     let delay_ms = wobble::snap(&mut events, &mut kind, delay_ms);
     events.push(MacroEvent { enabled: true, delay_ms, kind });
     true

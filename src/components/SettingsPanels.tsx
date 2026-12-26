@@ -9,7 +9,7 @@ import { OptionsPanel } from "./OptionsPanel";
 export type PanelProps = { settings: Settings; disabled: boolean; update: (changes: Partial<Settings>) => void };
 
 export function SettingsPanels({ store, disabled }: { store: ReturnType<typeof useSettings>; disabled: boolean }) {
-  const { settings, update, message, runProfile } = store;
+  const { settings, update, message, busy, runProfile } = store;
   if (!settings) return null;
   const props = { settings, update, disabled };
   return (
@@ -17,7 +17,7 @@ export function SettingsPanels({ store, disabled }: { store: ReturnType<typeof u
       <PlaybackPanel {...props} />
       <RecordingPanel {...props} />
       <HotkeyPanel {...props} />
-      <OptionsPanel {...props} message={message} runProfile={runProfile} />
+      <OptionsPanel {...props} message={message} runProfile={runProfile} busy={busy} />
     </>
   );
 }

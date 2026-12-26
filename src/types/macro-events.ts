@@ -32,7 +32,7 @@ export interface Settings {
   capture_clicks: boolean;
   capture_moves: boolean;
   capture_keys: boolean;
-  real_delays: boolean;
+  ask_before_replace: boolean;
   keep_in_tray: boolean;
   profile_name: string;
 }

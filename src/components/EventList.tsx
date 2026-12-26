@@ -6,6 +6,7 @@ import { groupEvents, Row } from "../lib/group";
 import { newActions } from "../lib/newActions";
 import { MacroEvent } from "../types/macro-events";
 import { ActionIcon } from "./ActionIcon";
+import { useRowDrag } from "../hooks/useRowDrag";
 import { EventRow } from "./EventRow";
 import { Panel, lineStyle } from "./common/Panel";
 
@@ -40,12 +41,28 @@ export function EventList({ events, rows, selected, jump, disabled, onSelect, on
     onSave([...events.slice(0, at), ...added, ...events.slice(at)]);
   };
 
+  // put the dragged row before (moving up) or after (moving down) the target row
+  const moveRow = (from: number, to: number) => {
+    const source = rows.find((r) => r.start === from);
+    const target = rows.find((r) => r.start === to);
+    if (!source || !target) return;
+    const rest = events.filter((_, i) => !source.indices.includes(i));
+    const edge = to > from ? target.indices[target.indices.length - 1] + 1 : target.indices[0];
+    const at = edge - source.indices.filter((i) => i < edge).length;
+    onSave([...rest.slice(0, at), ...source.indices.map((i) => events[i]), ...rest.slice(at)]);
+    onSelect({ start: at, raw: false });
+    setOpenRows([]);
+  };
+  const drag = useRowDrag(list, moveRow);
+
   const renderRow = (row: Row, isChild = false) => (
     <EventRow key={`${isChild}-${row.start}`} row={row}
       number={isChild ? undefined : rows.indexOf(row) + 1} disabled={disabled}
       events={row.indices.map((i) => events[i])}
       isSelected={selected.start === row.start && selected.raw === isChild} isOpen={openRows.includes(row.start)}
       onSelect={() => onSelect({ start: row.start, raw: isChild })}
+      onDragStart={isChild ? undefined : () => drag.start(row.start)}
+      dropStyle={isChild ? "" : drag.dropStyle(row.start)}
       onToggleOpen={() => setOpenRows(openRows.includes(row.start) ? openRows.filter((s) => s !== row.start) : [...openRows, row.start])}
       onEnable={(enabled) => change(row.indices, { enabled })}
       onDelay={(delayMs) => change([row.start], { delayMs })} />
@@ -67,6 +84,7 @@ export function EventList({ events, rows, selected, jump, disabled, onSelect, on
       </div>
       {/* column titles: widths match EventRow */}
       <div className={`${lineStyle} border-l-2 border-l-transparent text-xs text-app-text-muted`}>
+        <span className="w-4" />
         <span className="w-8 text-right">#</span>
         <span className="w-10">On</span>
         <span className="w-36">Action</span>

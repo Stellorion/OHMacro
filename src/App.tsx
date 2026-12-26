@@ -28,7 +28,12 @@ export default function App() {
     : rows.find((r) => r.start === selected.start);
   // earlier versions of the macro, newest last
   const [history, setHistory] = useState<MacroEvent[][]>([]);
-  useEffect(() => { if (isRecording) setHistory([]); }, [isRecording]);
+  useEffect(() => {
+    if (!isRecording) return;
+    setHistory([]);
+    setMacroEvents([]); // the old macro is gone once recording starts
+    setSelected({ start: -1, raw: false });
+  }, [isRecording]);
   const isBusy = isPlaying || isRecording;
 
   useEffect(() => {
